@@ -1,18 +1,30 @@
+# Orbite — production. Réglages locaux dans un fichier .env à côté (optionnel), ex. :
+#   ORBITE_BIND=192.168.20.20   (adresse d'écoute ; 0.0.0.0 = toutes)
+#   ORBITE_PORT=3000
+#   ALLOW_REGISTRATION=true     (true · first · false)
+#   ORIGIN=https://exemple.com  (seulement si pas de reverse proxy qui envoie X-Forwarded-Proto)
 services:
   orbite:
     build: .
+    image: orbite:latest
+    container_name: orbite
     restart: unless-stopped
     ports:
-      - "3000:3000"
+      - "${ORBITE_BIND:-0.0.0.0}:${ORBITE_PORT:-3000}:3000"
     volumes:
       - orbite-data:/data
     networks:
       - orbite-net
+    env_file:
+      - path: .env
+        required: false
     environment:
-      # Adresse publique du site. Obligatoire derrière un nom de domaine (ex. https://habitudes.mondomaine.com)
-      ORIGIN: http://localhost:3000
-      # true = tout le monde peut s'inscrire · first = seulement le premier compte · false = fermé
-      ALLOW_REGISTRATION: "true"
+      ALLOW_REGISTRATION: ${ALLOW_REGISTRATION:-true}
+      # Derrière un reverse proxy (Nginx Proxy Manager, Caddy, Traefik…) : l'adresse publique
+      # est déduite des en-têtes Host et X-Forwarded-Proto. Marche aussi en accès direct.
+      PROTOCOL_HEADER: x-forwarded-proto
+      HOST_HEADER: host
+    mem_limit: 512m
 
 volumes:
   orbite-data:

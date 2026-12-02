@@ -25,7 +25,8 @@ Ouvre ensuite http://localhost:3000.
 
 | Variable | Défaut | Rôle |
 |---|---|---|
-| `ORIGIN` | — | Adresse publique du site (ex. `https://habitudes.mondomaine.com`). **Obligatoire** derrière un nom de domaine. |
+| `ORIGIN` | — | Adresse publique du site. Inutile derrière un reverse proxy qui envoie `X-Forwarded-Proto` (Nginx Proxy Manager, Caddy, Traefik). |
+| `ORBITE_BIND` / `ORBITE_PORT` | `0.0.0.0` / `3000` | Adresse et port d'écoute sur la machine |
 | `ALLOW_REGISTRATION` | `true` | `true` = inscriptions ouvertes · `first` = seulement le premier compte · `false` = fermées |
 | `PORT` | `3000` | Port d'écoute |
 | `DATA_DIR` | `/data` | Dossier de la base SQLite |
