@@ -31,6 +31,20 @@ Ouvre ensuite http://localhost:3000.
 
 **Sauvegarde** : copie le fichier `orbite.db` du volume `/data`.
 
+## Environnement de test (Docker séparé)
+
+Pour essayer une version sans toucher à une installation existante : conteneur `orbite-test`, port **3100**, volume et réseau dédiés.
+
+```bash
+./scripts/test-env.sh up      # construit l'image (lance aussi les tests) et démarre
+./scripts/test-env.sh smoke   # test de bout en bout (compte jetable, coches, capsule…)
+./scripts/test-env.sh logs    # journaux
+./scripts/test-env.sh db      # ouvre la base avec sqlite3
+./scripts/test-env.sh reset   # supprime le conteneur ET les données de test
+```
+
+Versions figées dans l'image : **Node.js 24.23.0** (Alpine 3.24), avec **SQLite 3.54.1** intégré (`node:sqlite`), plus l'outil `sqlite3`.
+
 ## Développer
 
 Il faut Node.js 24 ou plus récent.

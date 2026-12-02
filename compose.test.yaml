@@ -1,0 +1,27 @@
+# Environnement de TEST, complètement séparé : son propre nom de projet, conteneur, port, volume et réseau.
+# Rien n'est partagé avec une installation existante sur la machine.
+name: orbite-test
+
+services:
+  orbite-test:
+    build: .
+    image: orbite:test
+    container_name: orbite-test
+    restart: "no"
+    ports:
+      - "${ORBITE_TEST_PORT:-3100}:3000"
+    volumes:
+      - orbite-test-data:/data
+    networks:
+      - orbite-test-net
+    environment:
+      ORIGIN: ${ORBITE_TEST_ORIGIN:-http://localhost:3100}
+      ALLOW_REGISTRATION: "true"
+    mem_limit: 256m
+    cpus: 1.0
+
+volumes:
+  orbite-test-data:
+
+networks:
+  orbite-test-net:
