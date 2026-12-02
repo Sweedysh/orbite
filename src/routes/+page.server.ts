@@ -1,5 +1,5 @@
-import { fail } from '@sveltejs/kit';
-import { check, dashboard, devGrantXp, devResetAchievements, devResetDay, devToolsEnabled, openCapsule, relapse } from '#lib/server/player.js';
+import { fail, redirect } from '@sveltejs/kit';
+import { check, dashboard, devGrantXp, devResetAchievements, devResetAll, devResetDay, devToolsEnabled, openCapsule, relapse } from '#lib/server/player.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = ({ locals }) => ({
@@ -32,6 +32,13 @@ export const actions: Actions = {
 		if (!devToolsEnabled()) return fail(403);
 		devResetAchievements(locals.user!.id);
 		return { kind: 'dev' as const, message: 'Succès remis à zéro 🏆' };
+	},
+	devResetAll: async ({ request, locals }) => {
+		if (!devToolsEnabled()) return fail(403);
+		const habits = (await request.formData()).get('habits') === '1';
+		devResetAll(locals.user!.id, habits);
+		if (habits) redirect(303, '/bienvenue');
+		return { kind: 'dev' as const, message: 'Progression remise à zéro 💥' };
 	},
 	devXp: ({ locals }) => {
 		if (!devToolsEnabled()) return fail(403);

@@ -212,19 +212,22 @@ export const GOALS: Goal[] = [
 		id: 'read',
 		category: 'esprit',
 		icon: '📚',
-		label: 'Lire plus',
+		label: 'Lire un livre',
 		questions: [
 			{
-				id: 'pages',
-				label: 'Combien de pages par jour?',
+				id: 'amount',
+				label: 'Combien par jour? (pas besoin de finir le livre!)',
 				options: [
-					{ label: '5 pages', value: '5' },
-					{ label: '10 pages', value: '10' },
-					{ label: '20 pages', value: '20' }
+					{ label: '⏱️ 10 minutes', value: '10 minutes' },
+					{ label: '⏱️ 20 minutes', value: '20 minutes' },
+					{ label: '📄 10 pages', value: '10 pages' },
+					{ label: '📄 20 pages', value: '20 pages' },
+					{ label: '📖 Un chapitre', value: 'un chapitre' }
 				]
-			}
+			},
+			frequency
 		],
-		build: (a) => [{ name: `Lire ${one(a, 'pages', '10')} pages`, icon: '📚', kind: 'build' }]
+		build: (a) => [{ name: `Lire ${one(a, 'amount', '10 minutes')}`, icon: '📚', kind: 'build', days: DAYS_PER_WEEK[one(a, 'freq', '7')] }]
 	},
 	{
 		id: 'calm',

@@ -353,3 +353,27 @@ export function devGrantXp(userId: number, amount: number) {
 		};
 	});
 }
+
+/**
+ * Efface toute la progression du joueur : XP, niveau, secteur, poussière, équipement,
+ * capsules, succès, coches et rechutes. Avec `habits`, efface aussi les habitudes
+ * et renvoie à l'accueil (comme un nouveau compte).
+ */
+export function devResetAll(userId: number, habits: boolean) {
+	tx(() => {
+		const mine = 'SELECT id FROM habits WHERE user_id = ?';
+		db.prepare(`DELETE FROM checks WHERE habit_id IN (${mine})`).run(userId);
+		db.prepare(`DELETE FROM relapses WHERE habit_id IN (${mine})`).run(userId);
+		for (const t of ['capsules', 'achievements', 'items']) db.prepare(`DELETE FROM ${t} WHERE user_id = ?`).run(userId);
+		db.prepare('UPDATE users SET xp = 0, stardust = 0, sector = 1, sector_dmg = 0 WHERE id = ?').run(userId);
+		if (habits) {
+			db.prepare('DELETE FROM habits WHERE user_id = ?').run(userId);
+			db.prepare('UPDATE users SET onboarded = 0 WHERE id = ?').run(userId);
+		} else {
+			db.prepare(`UPDATE habits SET quit_since = ? WHERE user_id = ? AND kind = 'quit'`).run(new Date().toISOString(), userId);
+			db.prepare('UPDATE habits SET created_day = ? WHERE user_id = ?').run(todayIn(getTz(userId)), userId);
+			giveStarterGear(userId);
+		}
+	});
+}
+const getTz = (userId: number) => (db.prepare('SELECT tz FROM users WHERE id = ?').get(userId) as { tz: string }).tz;

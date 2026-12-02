@@ -310,6 +310,16 @@
 			<form method="POST" action="?/devResetAchievements" use:enhance><button class="chip">🏆 Remettre les succès à zéro</button></form>
 			<form method="POST" action="?/devXp" use:enhance><button class="chip">⚡ +100 XP</button></form>
 		</div>
+		<p class="small mut danger-title">Tout remettre à zéro</p>
+		<div class="dev-row">
+			<form method="POST" action="?/devResetAll" use:enhance={({ cancel }) => { if (!confirm('Effacer toute ta progression (niveau, XP, secteur, équipement, capsules, succès, séries)? Tes habitudes restent.')) cancel(); }}>
+				<button class="chip danger">💥 Toute la progression</button>
+			</form>
+			<form method="POST" action="?/devResetAll" use:enhance={({ cancel }) => { if (!confirm('Tout effacer, habitudes comprises, et refaire l’accueil comme un nouveau compte?')) cancel(); }}>
+				<input type="hidden" name="habits" value="1" />
+				<button class="chip danger">🆕 Tout, habitudes comprises</button>
+			</form>
+		</div>
 	</details>
 {/if}
 
@@ -399,6 +409,8 @@
 	.devtools { margin-top: 24px; border: 1.5px dashed var(--line); border-radius: var(--r); padding: 10px 14px; }
 	.devtools summary { cursor: pointer; font-weight: 700; }
 	.dev-row { display: flex; flex-wrap: wrap; }
+	.danger-title { margin: 8px 0 6px; font-weight: 700; }
+	.chip.danger { border-color: color-mix(in srgb, var(--bad) 60%, var(--line)); color: var(--bad); }
 
 	/* Barre d'XP : reflet qui traverse quand on gagne de l'XP */
 	.xpbar i { position: relative; overflow: hidden; }

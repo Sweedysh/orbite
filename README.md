@@ -29,7 +29,7 @@ Ouvre ensuite http://localhost:3000.
 | `ALLOW_REGISTRATION` | `true` | `true` = inscriptions ouvertes · `first` = seulement le premier compte · `false` = fermées |
 | `PORT` | `3000` | Port d'écoute |
 | `DATA_DIR` | `/data` | Dossier de la base SQLite |
-| `DEV_TOOLS` | `false` | `true` = boutons de test (recommencer la journée, remettre les succès à zéro, +100 XP). **Jamais en production.** |
+| `DEV_TOOLS` | `false` | `true` = boutons de test (recommencer la journée, remettre les succès ou toute la progression à zéro, +100 XP). **Jamais en production.** |
 | `LOG_REQUESTS` | `false` | `true` = journal de chaque visite |
 
 **Sauvegarde** : copie le fichier `orbite.db` du volume `/data`.
