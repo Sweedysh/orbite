@@ -21,7 +21,8 @@ services:
     environment:
       ALLOW_REGISTRATION: ${ALLOW_REGISTRATION:-true}
       # Derrière un reverse proxy (Nginx Proxy Manager, Caddy, Traefik…) : l'adresse publique
-      # est déduite des en-têtes Host et X-Forwarded-Proto. Marche aussi en accès direct.
+      # est déduite des en-têtes Host et X-Forwarded-Proto. Sans proxy, utiliser ORIGIN à la place
+      # (sinon les formulaires sont refusés en accès direct par IP).
       PROTOCOL_HEADER: x-forwarded-proto
       HOST_HEADER: host
     mem_limit: 512m
