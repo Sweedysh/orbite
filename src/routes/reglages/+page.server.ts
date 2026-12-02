@@ -1,10 +1,15 @@
 import { fail } from '@sveltejs/kit';
 import { db } from '#lib/server/db.js';
+import { THEMES } from '#lib/themes.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = ({ locals }) => ({ user: locals.user! });
 
 export const actions: Actions = {
+	theme: async ({ request, locals }) => {
+		const id = String((await request.formData()).get('theme'));
+		if (THEMES.some((t) => t.id === id)) db.prepare('UPDATE users SET theme = ? WHERE id = ?').run(id, locals.user!.id);
+	},
 	save: async ({ request, locals }) => {
 		const f = await request.formData();
 		const name = String(f.get('name') ?? '').trim().slice(0, 40);

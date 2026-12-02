@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import { THEMES } from '#lib/themes.js';
 	import type { PageProps } from './$types';
 	let { data, form }: PageProps = $props();
 	const zones = Intl.supportedValuesOf('timeZone');
@@ -19,10 +20,16 @@
 	<button class="btn">Enregistrer</button>
 </form>
 
-<div class="card">
+<form method="POST" action="?/theme" class="card">
 	<b>Thème</b>
-	<p class="mut small">Doux pastel pour l’instant. D’autres thèmes arrivent.</p>
-</div>
+	<div class="themes">
+		{#each THEMES as t (t.id)}
+			<button name="theme" value={t.id} class="chip" class:on={data.user.theme === t.id} aria-pressed={data.user.theme === t.id}>
+				<span class="swatch" style="background:{t.color}"></span>{t.label}
+			</button>
+		{/each}
+	</div>
+</form>
 
 <div class="card">
 	<b>Tes données</b>
@@ -39,4 +46,6 @@
 	.card { margin-bottom: 12px; }
 	select { width: 100%; padding: 12px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--card); color: var(--txt); }
 	.ok { color: var(--ok); font-weight: 700; }
+	.themes { margin-top: 10px; }
+	.swatch { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--line); }
 </style>

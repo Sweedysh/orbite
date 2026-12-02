@@ -4,8 +4,8 @@
 	"description": "Tes habitudes font avancer ton astronaute.",
 	"start_url": "/",
 	"display": "standalone",
-	"background_color": "#f6f3ee",
-	"theme_color": "#f6f3ee",
+	"background_color": "#0a1230",
+	"theme_color": "#0a1230",
 	"lang": "fr",
 	"icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
 }

@@ -10,12 +10,13 @@ Chaque habitude cochée te donne de l'XP et lance une attaque contre les aliens 
 - 🚀 **Le jeu** : XP et niveaux, expédition de secteur en secteur, gardiens de planète, capsules bronze, argent et or, équipement qui s'équipe tout seul, poussière d'étoile pour l'améliorer, succès.
 - 👨‍👩‍👧 **Plusieurs comptes** sur un même serveur.
 - 🔒 **Tes données chez toi** : une seule base SQLite, export JSON en 1 clic, aucun pisteur.
-- 📱 **S'installe comme une app** sur le téléphone (PWA).
+- 🎨 **Thèmes** : Bleu royal (sombre, par défaut) et Doux pastel.
+- 📱 **S’installe comme une app** sur le téléphone (PWA).
 
 ## Installer avec Docker
 
 ```bash
-git clone https://github.com/OWNER/orbite.git
+git clone https://github.com/Sweedysh/orbite.git
 cd orbite
 docker compose up -d
 ```

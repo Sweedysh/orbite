@@ -1,6 +1,7 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { db } from '#lib/server/db.js';
 import { createSession, destroySession, hashPassword, registrationOpen, verifyPassword } from '#lib/server/auth.js';
+import { DEFAULT_THEME } from '#lib/themes.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = ({ locals }) => {
@@ -36,8 +37,8 @@ export const actions: Actions = {
 		if (!/^[\p{L}\p{N}_.-]{3,30}$/u.test(username)) return fail(400, { mode: 'register', username, error: 'Nom d’utilisateur : 3 à 30 lettres ou chiffres.' });
 		if (password.length < 8) return fail(400, { mode: 'register', username, error: 'Mot de passe : au moins 8 caractères.' });
 		if (db.prepare('SELECT 1 FROM users WHERE username = ?').get(username)) return fail(400, { mode: 'register', username, error: 'Ce nom d’utilisateur est déjà pris.' });
-		const r = db.prepare('INSERT INTO users (username, pass_hash, display_name, tz) VALUES (?, ?, ?, ?)')
-			.run(username, hashPassword(password), name.slice(0, 40), validTz(String(f.get('tz') ?? '')));
+		const r = db.prepare('INSERT INTO users (username, pass_hash, display_name, tz, theme) VALUES (?, ?, ?, ?, ?)')
+			.run(username, hashPassword(password), name.slice(0, 40), validTz(String(f.get('tz') ?? '')), DEFAULT_THEME);
 		createSession(Number(r.lastInsertRowid), cookies, url.protocol === 'https:');
 		redirect(303, '/bienvenue');
 	},

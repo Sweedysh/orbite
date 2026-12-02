@@ -3,7 +3,7 @@
 > Nom de travail : **Orbite** (modifiable). Gratuit, open source (GitHub), auto-hébergeable en **un seul conteneur Docker**.
 
 ## ✅ Décisions (2026-12-01)
-- **Style** : système de thèmes ; on commence par **Doux pastel** (Néon sombre et Pixel rétro viendront après).
+- **Style** : système de thèmes ; **Bleu royal** (sombre) par défaut, **Doux pastel** en option.
 - **Comptes** : **plusieurs comptes** par installation.
 - **Jeu v1** : **XP + niveaux + séries + jours de grâce + succès** (compagnon plus tard).
 - **Techno** : **SvelteKit + SQLite** (SQLite intégré à Node 24), une seule image Docker.

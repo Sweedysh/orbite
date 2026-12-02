@@ -79,7 +79,9 @@ const MIGRATIONS = [
 		code TEXT NOT NULL,
 		at TEXT NOT NULL DEFAULT (datetime('now')),
 		PRIMARY KEY (user_id, code)
-	);`
+	);`,
+	// v2 : le thème Bleu royal devient le thème par défaut.
+	`UPDATE users SET theme = 'royal' WHERE theme = 'pastel';`
 ];
 
 const { user_version } = db.prepare('PRAGMA user_version').get() as { user_version: number };

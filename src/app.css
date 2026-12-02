@@ -1,6 +1,30 @@
-/* Thèmes : chaque thème ne fait que redéfinir ces variables. Pour en ajouter un, copie le bloc. */
+/* Thèmes : chaque thème ne fait que redéfinir ces variables. Pour en ajouter un, copie le bloc
+   et ajoute-le dans src/lib/themes.ts. */
 :root,
+[data-theme='royal'] {
+	color-scheme: dark;
+	--bg: #0a1230;
+	--panel: #0f1a42;
+	--card: #142155;
+	--line: #24357a;
+	--txt: #eef2ff;
+	--mut: #9fb0e0;
+	--acc: #3358f0;
+	--acc-txt: #ffffff;
+	--ok: #34c88f;
+	--warn: #f5b83d;
+	--bad: #ff6b85;
+	--space: linear-gradient(160deg, #050a22, #12206a 60%, #2a44b8);
+	--r: 18px;
+	--font: 'Nunito', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+	--rare-commune: #b3bcd9;
+	--rare-rare: #5fb0ff;
+	--rare-epique: #c28bff;
+	--rare-legendaire: #f5b83d;
+}
+
 [data-theme='pastel'] {
+	color-scheme: light;
 	--bg: #f6f3ee;
 	--panel: #fffdf9;
 	--card: #ffffff;
