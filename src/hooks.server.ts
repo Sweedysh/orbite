@@ -3,8 +3,26 @@ import type { Handle } from '@sveltejs/kit/hooks';
 import { sessionUser } from '#lib/server/auth.js';
 
 const PUBLIC = ['/connexion'];
+const LOG = process.env.LOG_REQUESTS === 'true';
 
 export const handle: Handle = async ({ event, resolve }) => {
+	if (!LOG) return app({ event, resolve });
+	const t = Date.now();
+	let status = 500;
+	try {
+		const res = await app({ event, resolve });
+		status = res.status;
+		return res;
+	} catch (e) {
+		// redirect() lance une exception : on récupère son code pour le journal.
+		status = (e as { status?: number })?.status ?? 500;
+		throw e;
+	} finally {
+		console.log(`${new Date().toISOString()} ${event.getClientAddress()} ${event.request.method} ${event.url.pathname}${event.url.search} → ${status} (${Date.now() - t} ms)`);
+	}
+};
+
+const app: Handle = async ({ event, resolve }) => {
 	event.locals.user = sessionUser(event.cookies);
 	const path = event.url.pathname;
 	const isPublic = PUBLIC.some((p) => path.startsWith(p));
