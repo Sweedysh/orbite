@@ -1,0 +1,48 @@
+<script lang="ts">
+	import '../app.css';
+	import { page } from '$app/state';
+	import type { LayoutProps } from './$types';
+
+	let { children, data }: LayoutProps = $props();
+
+	const tabs = [
+		{ href: '/', icon: '☀️', label: 'Aujourd’hui' },
+		{ href: '/progres', icon: '📈', label: 'Progrès' },
+		{ href: '/ajouter', icon: '➕', label: 'Ajouter' },
+		{ href: '/hangar', icon: '🚀', label: 'Hangar' }
+	];
+	const showNav = $derived(!!data.user?.onboarded && !page.url.pathname.startsWith('/bienvenue'));
+</script>
+
+<svelte:head>
+	<title>Orbite</title>
+	<link rel="icon" href="/icon.svg" />
+</svelte:head>
+
+<main class:with-nav={showNav}>
+	{@render children()}
+</main>
+
+{#if showNav}
+	<nav>
+		{#each tabs as t (t.href)}
+			<a href={t.href} class:on={page.url.pathname === t.href} aria-current={page.url.pathname === t.href ? 'page' : undefined}>
+				<b aria-hidden="true">{t.icon}</b>{t.label}
+			</a>
+		{/each}
+	</nav>
+{/if}
+
+<style>
+	main { max-width: 560px; margin: 0 auto; padding: 20px 16px 32px; }
+	main.with-nav { padding-bottom: 100px; }
+	nav {
+		position: fixed; bottom: 0; left: 0; right: 0;
+		display: flex; justify-content: space-around;
+		padding: 10px 8px calc(12px + env(safe-area-inset-bottom));
+		background: var(--panel); border-top: 1px solid var(--line);
+	}
+	nav a { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; color: var(--mut); text-decoration: none; min-width: 64px; }
+	nav a b { font-size: 21px; }
+	nav a.on { color: var(--acc); font-weight: 800; }
+</style>

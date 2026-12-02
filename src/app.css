@@ -1,0 +1,92 @@
+/* Thèmes : chaque thème ne fait que redéfinir ces variables. Pour en ajouter un, copie le bloc. */
+:root,
+[data-theme='pastel'] {
+	--bg: #f6f3ee;
+	--panel: #fffdf9;
+	--card: #ffffff;
+	--line: #e9e2d6;
+	--txt: #2b2633;
+	--mut: #857c90;
+	--acc: #ff7a59;
+	--acc-txt: #ffffff;
+	--ok: #3bb58f;
+	--warn: #f2a93b;
+	--bad: #e0526b;
+	--space: linear-gradient(160deg, #2d2a4a, #4b3f72 60%, #7a5c8f);
+	--r: 18px;
+	--font: 'Nunito', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+	--rare-commune: #9a95a3;
+	--rare-rare: #3b8fd9;
+	--rare-epique: #9b59d0;
+	--rare-legendaire: #e8a317;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+	background: var(--bg);
+	color: var(--txt);
+	font-family: var(--font);
+	-webkit-tap-highlight-color: transparent;
+}
+h1, h2, h3 { margin: 0; line-height: 1.2; }
+a { color: inherit; }
+button { font: inherit; color: inherit; cursor: pointer; }
+input, select { font: inherit; }
+
+.mut { color: var(--mut); }
+.small { font-size: 13px; }
+.row { display: flex; align-items: center; gap: 10px; }
+.between { justify-content: space-between; }
+.stack > * + * { margin-top: 12px; }
+
+.card {
+	background: var(--card);
+	border: 1px solid var(--line);
+	border-radius: var(--r);
+	padding: 14px;
+}
+.btn {
+	display: block;
+	width: 100%;
+	border: 0;
+	border-radius: 14px;
+	padding: 14px;
+	font-weight: 800;
+	font-size: 15px;
+	background: var(--acc);
+	color: var(--acc-txt);
+	text-align: center;
+	text-decoration: none;
+}
+.btn:disabled { opacity: 0.45; cursor: default; }
+.btn.ghost { background: transparent; color: var(--txt); border: 1.5px solid var(--line); }
+.chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 9px 14px;
+	border-radius: 999px;
+	border: 1.5px solid var(--line);
+	background: var(--card);
+	font-size: 14px;
+	margin: 0 6px 8px 0;
+}
+.chip.on { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 14%, var(--card)); font-weight: 700; }
+.bar { height: 10px; background: var(--line); border-radius: 99px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--acc), var(--warn)); border-radius: 99px; transition: width 0.6s; }
+.field { display: block; margin-bottom: 12px; }
+.field span { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+.field input {
+	width: 100%;
+	padding: 13px 14px;
+	border-radius: 12px;
+	border: 1.5px solid var(--line);
+	background: var(--card);
+	color: var(--txt);
+}
+.error { color: var(--bad); font-size: 14px; font-weight: 700; }
+.rarity-commune { color: var(--rare-commune); }
+.rarity-rare { color: var(--rare-rare); }
+.rarity-epique { color: var(--rare-epique); }
+.rarity-legendaire { color: var(--rare-legendaire); }

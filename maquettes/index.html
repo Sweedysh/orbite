@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquettes — Habit Tracker (nom à choisir)</title>
+<style>
+  :root{
+    --bg:#0f1220; --panel:#171b2e; --card:#1f2440; --line:#2c3358;
+    --txt:#eef0ff; --mut:#9aa0c3; --acc:#7c5cff; --acc2:#22d3a6; --warn:#ffb547; --bad:#ff5c7a;
+    --r:18px; --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  body.theme-pastel{ --bg:#f6f3ee; --panel:#fffdf9; --card:#ffffff; --line:#e9e2d6; --txt:#2b2633; --mut:#8a8194; --acc:#ff7a59; --acc2:#3bb58f; --warn:#f2a93b; --bad:#e0526b; }
+  body.theme-pixel{ --bg:#14141f; --panel:#1d1d2b; --card:#262638; --line:#3d3d5c; --txt:#f4f4e8; --mut:#a3a3c2; --acc:#ffcc00; --acc2:#4ade80; --warn:#ff8c42; --bad:#ff4d6d; --r:4px; --font:"Courier New", ui-monospace, monospace; }
+
+  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--font);transition:background .3s}
+  header.top{padding:28px 32px 8px;display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
+  header.top h1{margin:0;font-size:26px} header.top p{margin:6px 0 0;color:var(--mut);max-width:720px}
+  .switch{display:flex;gap:8px;background:var(--panel);padding:6px;border-radius:999px;border:1px solid var(--line)}
+  .switch button{border:0;background:none;color:var(--mut);padding:8px 14px;border-radius:999px;cursor:pointer;font:inherit;font-size:14px}
+  .switch button.on{background:var(--acc);color:#fff}
+  .grid{display:flex;flex-wrap:wrap;gap:28px;padding:24px 32px 60px}
+  .shot{display:flex;flex-direction:column;gap:10px}
+  .shot h3{margin:0;font-size:14px;color:var(--mut);font-weight:600;letter-spacing:.02em}
+  .phone{width:340px;height:700px;background:var(--panel);border:1px solid var(--line);border-radius:36px;overflow:hidden;position:relative;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+  body.theme-pixel .phone{border-radius:8px;border:3px solid var(--line);box-shadow:6px 6px 0 #000}
+  .scr{flex:1;overflow:auto;padding:22px 18px 90px}
+  .nav{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-around;padding:12px 8px 18px;background:var(--panel);border-top:1px solid var(--line);font-size:11px;color:var(--mut)}
+  .nav div{display:flex;flex-direction:column;align-items:center;gap:3px} .nav .on{color:var(--acc)} .nav b{font-size:20px}
+  .mut{color:var(--mut)} .small{font-size:12px} .row{display:flex;align-items:center;gap:10px} .sp{justify-content:space-between}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+  .btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:700;background:var(--acc);color:#fff;font-size:15px}
+  body.theme-pixel .btn{border-radius:2px;box-shadow:3px 3px 0 #000;color:#14141f}
+  .chip{display:inline-block;padding:9px 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:13px;margin:0 6px 8px 0}
+  .chip.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,var(--card));color:var(--txt);font-weight:600}
+  .bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden} .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:99px}
+  .dots{display:flex;gap:6px;margin-bottom:18px} .dots i{flex:1;height:5px;border-radius:9px;background:var(--line)} .dots i.on{background:var(--acc)}
+  .goals{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .goal{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:14px 12px;font-size:13px;font-weight:600}
+  .goal span{display:block;font-size:26px;margin-bottom:6px} .goal.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card))}
+  .habit{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:10px}
+  .ico{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:color-mix(in srgb,var(--acc) 16%,transparent)}
+  .check{margin-left:auto;width:34px;height:34px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:900}
+  .check.done{background:var(--acc2);border-color:var(--acc2);color:#fff}
+  .xp{font-size:11px;font-weight:700;color:var(--acc2)}
+  .quit{background:linear-gradient(135deg,color-mix(in srgb,var(--acc2) 30%,var(--card)),var(--card));border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+  .big{font-size:38px;font-weight:800;line-height:1}
+  .heat{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+  .heat i{aspect-ratio:1;border-radius:5px;background:var(--line)} .heat i.a{background:color-mix(in srgb,var(--acc2) 45%,var(--line))} .heat i.b{background:var(--acc2)}
+  .badges{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .badge{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 6px;text-align:center;font-size:11px}
+  .badge span{display:block;font-size:28px;margin-bottom:4px} .badge.lock{opacity:.35;filter:grayscale(1)}
+  .avatar{width:86px;height:86px;border-radius:50%;margin:0 auto;display:grid;place-items:center;font-size:44px;background:radial-gradient(circle,color-mix(in srgb,var(--acc) 40%,transparent),transparent 70%);border:3px solid var(--acc)}
+  .overlay{position:absolute;inset:0;background:rgba(10,10,25,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;color:#fff}
+  .overlay .lvl{font-size:90px;font-weight:900;background:linear-gradient(var(--warn),var(--acc));-webkit-background-clip:text;color:transparent}
+  .confetti{font-size:30px;letter-spacing:10px}
+  section.notes{padding:0 32px 60px;max-width:1100px;color:var(--mut);line-height:1.6}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>🎮 Habit Tracker — maquettes</h1>
+    <p>Application web (pas d'app à installer), mobile d'abord, auto-hébergeable en Docker. Change le style en haut à droite pour comparer les 3 ambiances proposées.</p>
+  </div>
+  <div class="switch">
+    <button class="on" onclick="th('',this)">A · Néon sombre</button>
+    <button onclick="th('theme-pastel',this)">B · Doux pastel</button>
+    <button onclick="th('theme-pixel',this)">C · Pixel rétro</button>
+  </div>
+</header>
+
+<div class="grid">
+
+  <!-- 1. Onboarding objectifs -->
+  <div class="shot"><h3>1 · Accueil — « Qu'est-ce que tu veux changer? »</h3>
+  <div class="phone"><div class="scr">
+    <div class="dots"><i class="on"></i><i></i><i></i><i></i></div>
+    <h2 style="margin:0 0 6px">Qu'est-ce que tu veux changer dans ta vie?</h2>
+    <p class="mut small" style="margin:0 0 16px">Choisis-en 1 à 3. Tu pourras en ajouter plus tard.</p>
+    <div class="goals">
+      <div class="goal on"><span>🚭</span>Arrêter de fumer</div>
+      <div class="goal on"><span>🏃</span>Bouger plus</div>
+      <div class="goal"><span>😴</span>Mieux dormir</div>
+      <div class="goal"><span>💧</span>Boire plus d'eau</div>
+      <div class="goal"><span>📚</span>Lire plus</div>
+      <div class="goal"><span>🧘</span>Méditer / stress</div>
+      <div class="goal"><span>📱</span>Moins d'écran</div>
+      <div class="goal"><span>🥗</span>Mieux manger</div>
+      <div class="goal"><span>🍺</span>Moins d'alcool</div>
+      <div class="goal"><span>✨</span>Autre chose…</div>
+    </div>
+    <div style="height:16px"></div>
+    <button class="btn">Continuer (2 choisis)</button>
+  </div></div></div>
+
+  <!-- 2. Questions spécifiques -->
+  <div class="shot"><h3>2 · Questions à choix — exemple « Arrêter de fumer »</h3>
+  <div class="phone"><div class="scr">
+    <div class="dots"><i class="on"></i><i class="on"></i><i></i><i></i></div>
+    <div class="row" style="margin-bottom:14px"><div class="ico">🚭</div><b>Arrêter de fumer</b></div>
+    <p style="margin:0 0 8px;font-weight:600">Tu fumes combien par jour?</p>
+    <span class="chip">1–5</span><span class="chip on">6–10</span><span class="chip">11–20</span><span class="chip">20+</span>
+    <p style="margin:12px 0 8px;font-weight:600">Comment tu veux t'y prendre?</p>
+    <span class="chip on">D'un coup, dès aujourd'hui</span><span class="chip">Diminuer petit à petit</span>
+    <p style="margin:12px 0 8px;font-weight:600">Prix d'un paquet?</p>
+    <span class="chip">12 $</span><span class="chip on">15 $</span><span class="chip">18 $</span><span class="chip">Autre</span>
+    <p style="margin:12px 0 8px;font-weight:600">Pourquoi tu le fais? <span class="mut small">(on te le rappellera dans les moments durs)</span></p>
+    <span class="chip on">💰 L'argent</span><span class="chip on">❤️ Ma santé</span><span class="chip">👨‍👧 Ma famille</span><span class="chip">🫁 Mon souffle</span>
+    <div style="height:14px"></div>
+    <button class="btn">C'est parti 🚀</button>
+  </div></div></div>
+
+  <!-- 3. Aujourd'hui -->
+  <div class="shot"><h3>3 · Aujourd'hui — l'écran principal</h3>
+  <div class="phone"><div class="scr">
+    <div class="row sp" style="margin-bottom:12px">
+      <div><div class="mut small">Mardi 1 décembre</div><b style="font-size:20px">Salut Phil 👋</b></div>
+      <div class="row" style="gap:6px;font-weight:800">🔥 12 <span class="mut small">jours</span></div>
+    </div>
+    <div class="card" style="margin-bottom:14px">
+      <div class="row sp small"><b>Niveau 7 · Persévérant</b><span class="mut">640 / 800 XP</span></div>
+      <div class="bar" style="margin-top:8px"><i style="width:80%"></i></div>
+    </div>
+    <div class="quit">
+      <div class="small mut">🚭 Sans fumer depuis</div>
+      <div class="big">12 j 4 h</div>
+      <div class="row sp small" style="margin-top:10px"><span>💰 <b>90 $</b> économisés</span><span>🚬 <b>96</b> cigarettes évitées</span></div>
+      <div class="row" style="gap:8px;margin-top:12px"><span class="chip" style="margin:0">😤 J'ai une envie</span><span class="chip" style="margin:0">J'ai rechuté</span></div>
+    </div>
+    <div class="row sp" style="margin:4px 0 10px"><b>À faire aujourd'hui</b><span class="mut small">2 / 4</span></div>
+    <div class="habit"><div class="ico">🏃</div><div><b>Marcher 30 min</b><div class="xp">+20 XP · 🔥 8</div></div><div class="check done">✓</div></div>
+    <div class="habit"><div class="ico">💧</div><div><b>Eau</b><div class="mut small">5 / 8 verres</div></div><div class="check">+1</div></div>
+    <div class="habit"><div class="ico">📚</div><div><b>Lire 10 pages</b><div class="xp">+15 XP · 🔥 3</div></div><div class="check done">✓</div></div>
+    <div class="habit"><div class="ico">🧘</div><div><b>Respirer 5 min</b><div class="xp">+10 XP</div></div><div class="check"></div></div>
+  </div>
+  <div class="nav"><div class="on"><b>☀️</b>Aujourd'hui</div><div><b>📈</b>Progrès</div><div><b>➕</b>Ajouter</div><div><b>🏆</b>Succès</div></div>
+  </div></div>
+
+  <!-- 4. Détail -->
+  <div class="shot"><h3>4 · Détail d'une habitude — calendrier & stats</h3>
+  <div class="phone"><div class="scr">
+    <div class="row" style="margin-bottom:14px"><div class="ico">🏃</div><div><b>Marcher 30 min</b><div class="mut small">Tous les jours · rappel 18 h</div></div></div>
+    <div class="row" style="gap:8px;margin-bottom:14px">
+      <div class="card" style="flex:1;text-align:center"><div class="big" style="font-size:26px">🔥 8</div><div class="mut small">série actuelle</div></div>
+      <div class="card" style="flex:1;text-align:center"><div class="big" style="font-size:26px">21</div><div class="mut small">record</div></div>
+      <div class="card" style="flex:1;text-align:center"><div class="big" style="font-size:26px">86%</div><div class="mut small">ce mois</div></div>
+    </div>
+    <div class="card" style="margin-bottom:14px">
+      <div class="row sp small" style="margin-bottom:10px"><b>Novembre</b><span class="mut">‹ ›</span></div>
+      <div class="heat" id="heat"></div>
+    </div>
+    <div class="card">
+      <b class="small">Prochains paliers</b>
+      <div class="row sp small" style="margin-top:10px"><span>🥉 7 jours</span><span style="color:var(--acc2)">✓ Débloqué</span></div>
+      <div class="row sp small" style="margin-top:8px"><span>🥈 30 jours</span><span class="mut">encore 22 j</span></div>
+      <div class="bar" style="margin-top:6px"><i style="width:27%"></i></div>
+      <div class="row sp small" style="margin-top:10px"><span>🥇 100 jours</span><span class="mut">encore 92 j</span></div>
+    </div>
+    <p class="mut small" style="text-align:center;margin-top:14px">🛡️ 1 « jour de grâce » dispo cette semaine<br>(rater 1 jour ne casse pas ta série)</p>
+  </div>
+  <div class="nav"><div><b>☀️</b>Aujourd'hui</div><div class="on"><b>📈</b>Progrès</div><div><b>➕</b>Ajouter</div><div><b>🏆</b>Succès</div></div>
+  </div></div>
+
+  <!-- 5. Succès -->
+  <div class="shot"><h3>5 · Profil & succès</h3>
+  <div class="phone"><div class="scr">
+    <div class="avatar">🦊</div>
+    <div style="text-align:center;margin:10px 0 4px"><b style="font-size:18px">Phil</b></div>
+    <div style="text-align:center" class="mut small">Niveau 7 · Persévérant · 3 240 XP au total</div>
+    <div class="card" style="margin:14px 0">
+      <div class="row sp small"><span>Ton renard évolue au niveau 10</span><b>🦊 → 🐺</b></div>
+      <div class="bar" style="margin-top:8px"><i style="width:55%"></i></div>
+    </div>
+    <b class="small">Succès (7 / 24)</b>
+    <div class="badges" style="margin-top:10px">
+      <div class="badge"><span>🌱</span>Premier pas</div>
+      <div class="badge"><span>🔥</span>Série de 7</div>
+      <div class="badge"><span>🚭</span>1 semaine sans fumer</div>
+      <div class="badge"><span>💰</span>50 $ économisés</div>
+      <div class="badge"><span>🌅</span>Lève-tôt</div>
+      <div class="badge"><span>💯</span>Journée parfaite</div>
+      <div class="badge"><span>📚</span>Rat de biblio</div>
+      <div class="badge lock"><span>🏔️</span>Série de 30</div>
+      <div class="badge lock"><span>👑</span>Niveau 20</div>
+    </div>
+  </div>
+  <div class="nav"><div><b>☀️</b>Aujourd'hui</div><div><b>📈</b>Progrès</div><div><b>➕</b>Ajouter</div><div class="on"><b>🏆</b>Succès</div></div>
+  </div></div>
+
+  <!-- 6. Level up -->
+  <div class="shot"><h3>6 · Moment « récompense » (montée de niveau)</h3>
+  <div class="phone"><div class="scr">
+    <div class="habit"><div class="ico">🧘</div><div><b>Respirer 5 min</b><div class="xp">+10 XP</div></div><div class="check done">✓</div></div>
+  </div>
+  <div class="overlay">
+    <div class="confetti">🎉✨🎊</div>
+    <div style="font-weight:700;letter-spacing:.2em;font-size:13px;margin-top:10px">NIVEAU SUPÉRIEUR</div>
+    <div class="lvl">8</div>
+    <div style="font-size:20px;font-weight:800">Inarrêtable</div>
+    <p style="opacity:.8;font-size:14px">Journée parfaite : 4 / 4 habitudes.<br>Nouveau succès débloqué : 💯</p>
+    <div style="width:100%;margin-top:10px"><button class="btn">Continuer</button></div>
+  </div>
+  </div></div>
+
+</div>
+
+<section class="notes">
+  <b>Notes :</b> les emojis sont des placeholders (la vraie version utiliserait un jeu d'icônes cohérent). Le prénom, les chiffres et les habitudes sont fictifs.
+  Sur ordinateur, les mêmes écrans s'affichent en 2 colonnes (liste du jour à gauche, stats à droite).
+</section>
+
+<script>
+  function th(c,b){document.body.className=c;document.querySelectorAll('.switch button').forEach(x=>x.classList.remove('on'));b.classList.add('on')}
+  const h=document.getElementById('heat');const p='bbabb.bbbab..bbbbbabbbbbbbbbb';
+  for(const c of p){const i=document.createElement('i');if(c!=='.')i.className=c;h.appendChild(i)}
+</script>
+</body>
+</html>

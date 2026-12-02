@@ -1,0 +1,16 @@
+services:
+  orbite:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - orbite-data:/data
+    environment:
+      # Adresse publique du site. Obligatoire derrière un nom de domaine (ex. https://habitudes.mondomaine.com)
+      ORIGIN: http://localhost:3000
+      # true = tout le monde peut s'inscrire · first = seulement le premier compte · false = fermé
+      ALLOW_REGISTRATION: "true"
+
+volumes:
+  orbite-data:
