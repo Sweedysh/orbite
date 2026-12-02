@@ -18,6 +18,8 @@ services:
       ORIGIN: ${ORBITE_TEST_ORIGIN:-http://localhost:3100}
       ALLOW_REGISTRATION: "true"
       LOG_REQUESTS: "true"
+      # Boutons de test (recommencer la journée, etc.). Ne jamais activer en production.
+      DEV_TOOLS: "true"
     mem_limit: 256m
     cpus: 1.0
 

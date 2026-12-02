@@ -58,7 +58,7 @@
 
 	<div class="arena" aria-hidden="true">
 		<span class="hero" class:lunge={phase === 'shot' || phase === 'hit'}>
-			🧑‍🚀<i class="jet"></i>
+			🧑‍🚀<i class="jet l"></i><i class="jet r"></i>
 		</span>
 
 		{#if phase === 'shot' || phase === 'hit'}
@@ -103,13 +103,18 @@
 
 	.hero { position: relative; display: inline-block; animation: bob 3s ease-in-out infinite; transition: transform 0.2s; }
 	.hero.lunge { animation: lunge 0.5s ease-out; }
+	/* Deux jets de propulsion sous l'astronaute (l'emoji ne montre que le buste, de face). */
 	.jet {
-		position: absolute; left: 4px; bottom: 4px; width: 10px; height: 18px; border-radius: 50% 50% 50% 50% / 30% 30% 70% 70%;
-		background: radial-gradient(circle at 50% 30%, #fff, #ffd36b 40%, #ff7a3d 70%, transparent 72%);
-		transform: rotate(35deg); transform-origin: top center; filter: blur(0.5px);
-		animation: flame 0.18s ease-in-out infinite alternate;
+		position: absolute; top: 88%; width: 9px; height: 20px; margin-left: -4.5px;
+		border-radius: 50% 50% 50% 50% / 30% 30% 70% 70%;
+		background: radial-gradient(ellipse at 50% 15%, #fff 0 18%, #ffe08a 32%, #ff9d3d 58%, rgba(255, 90, 40, 0) 75%);
+		filter: blur(0.4px) drop-shadow(0 0 4px rgba(255, 170, 60, 0.8));
+		transform-origin: top center;
+		animation: flame 0.16s ease-in-out infinite alternate;
 	}
-
+	.jet.l { left: 32%; }
+	.jet.r { left: 68%; animation-delay: 0.08s; }
+	.hero.lunge .jet { height: 30px; }
 	.beam {
 		position: absolute; left: calc(14% + 50px); right: calc(14% + 50px); top: 50%; height: 4px; margin-top: 4px;
 		background: linear-gradient(90deg, rgba(95, 176, 255, 0), #5fb0ff 30%, #fff 60%, #ffd36b);
@@ -145,7 +150,7 @@
 	.tip { opacity: 0.75; margin: 10px 0 0; }
 
 	@keyframes bob { 50% { transform: translateY(-5px); } }
-	@keyframes flame { from { height: 14px; opacity: 0.8; } to { height: 22px; opacity: 1; } }
+	@keyframes flame { from { transform: scaleY(0.75) scaleX(0.9); opacity: 0.85; } to { transform: scaleY(1.15) scaleX(1.05); opacity: 1; } }
 	@keyframes lunge { 30% { transform: translateX(22px) rotate(8deg); } 100% { transform: translateX(0); } }
 	@keyframes beam { 0% { transform: scaleX(0); opacity: 1; } 55% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
 	@keyframes shake {

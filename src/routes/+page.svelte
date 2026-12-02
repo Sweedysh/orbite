@@ -6,6 +6,9 @@
 	import Arena from '#lib/components/Arena.svelte';
 	import Burst from '#lib/components/Burst.svelte';
 	import Confetti from '#lib/components/Confetti.svelte';
+	import AchievementPop from '#lib/components/AchievementPop.svelte';
+	import { Tween } from 'svelte/motion';
+	import { cubicOut } from 'svelte/easing';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -18,8 +21,38 @@
 		shown = form;
 		// untrack : sinon l'effet relit actionId qu'il vient d'écrire et boucle à l'infini.
 		if (form) untrack(() => actionId++);
+		// Les succès s'affichent un par un, après les autres grandes animations.
+		const got = form?.kind === 'check' ? form.reward?.achievements : form?.kind === 'capsule' ? form.capsule.achievements : null;
+		if (got?.length) untrack(() => (achQueue = [...achQueue, ...got]));
+	});
+	// Les grandes fenêtres (niveau, succès) attendent la fin du combat et de « Journée parfaite ».
+	let hold = $state(false);
+	$effect(() => {
+		if (form?.kind !== 'check' || !form.reward?.mission) return;
+		hold = true;
+		const t = setTimeout(() => (hold = false), form.reward.perfect ? 2500 : form.reward.mission.cleared.length ? 2200 : 1100);
+		return () => clearTimeout(t);
+	});
+	type Ach = { code: string; icon: string; label: string; hint: string };
+	let achQueue = $state<Ach[]>([]);
+
+	// Poussière d'étoile qui défile jusqu'à sa nouvelle valeur, avec un « +N » qui s'envole.
+	const dust = new Tween(untrack(() => data.stardust), { duration: 900, easing: cubicOut });
+	let dustGain = $state<{ n: number; id: number } | null>(null);
+	let lastDust: number | null = untrack(() => data.stardust);
+	$effect(() => {
+		const v = data.stardust;
+		untrack(() => {
+			if (lastDust === null) dust.set(v, { duration: 0 });
+			else if (v !== lastDust) {
+				if (v > lastDust) dustGain = { n: v - lastDust, id: Date.now() };
+				dust.set(v);
+			}
+			lastDust = v;
+		});
 	});
 	const reward = $derived(shown?.kind === 'check' ? shown.reward : null);
+	const devMessage = $derived(shown?.kind === 'dev' ? shown.message : null);
 	const capsule = $derived(shown?.kind === 'capsule' ? shown.capsule : null);
 	const attack = $derived(
 		form?.kind === 'check' && form.reward?.mission ? { id: actionId, cleared: form.reward.mission.cleared } : null
@@ -48,7 +81,7 @@
 	}
 	$effect(() => {
 		// Les petites récompenses disparaissent seules ; les grandes attendent un tap.
-		if (reward && !reward.levelUp && !reward.achievements.length) {
+		if ((reward && !reward.levelUp) || devMessage) {
 			const t = setTimeout(() => (shown = null), 2600);
 			return () => clearTimeout(t);
 		}
@@ -91,7 +124,10 @@
 		<div class="mut small date">{dateLabel}</div>
 		<h1>Salut {data.name} 👋</h1>
 	</div>
-	<a class="dust" href="/hangar" title="Poussière d’étoile">✨ {data.stardust}</a>
+	<a class="dust" href="/hangar" title="Poussière d’étoile">
+		<span class="twinkle">✨</span> {Math.round(dust.current)}
+		{#key dustGain?.id}{#if dustGain}<span class="dust-fly">+{dustGain.n}</span>{/if}{/key}
+	</a>
 </header>
 
 {#if page.url.searchParams.has('bienvenue')}
@@ -206,14 +242,15 @@
 
 <!-- Récompense après une habitude -->
 {#if reward}
-	{#if reward.levelUp}
+	{#if reward.levelUp && hold}
+		<!-- attend la fin du combat -->
+	{:else if reward.levelUp}
 		<Confetti />
 		<button class="overlay levelup" onclick={() => (shown = null)}>
 			<span class="rays" aria-hidden="true"></span>
 			<div class="kicker">NIVEAU SUPÉRIEUR</div>
 			<div class="lvl-wrap"><div class="lvl">{reward.levelUp.level}</div><Burst count={24} distance={110} size={8} duration={900} /></div>
 			<div class="ttl">{reward.levelUp.title}</div>
-			{#each reward.achievements as a (a.code)}<p>Succès débloqué : {a.icon} {a.label}</p>{/each}
 			<span class="btn">Continuer</span>
 		</button>
 	{:else}
@@ -223,8 +260,11 @@
 			{#if reward.mission?.cleared.length}· 🌟 secteur{reward.mission.cleared.length > 1 ? 's' : ''} {reward.mission.cleared.join(', ')} libéré{reward.mission.cleared.length > 1 ? 's' : ''}{/if}
 			{#if reward.mission?.stardust}· ✨ +{reward.mission.stardust}{/if}
 			{#if reward.perfect}<div>💯 Journée parfaite! Capsule or à ouvrir.</div>{/if}
-			{#each reward.achievements as a (a.code)}<div>🏆 Succès : {a.icon} {a.label}</div>{/each}
 		</button>
+		{#if reward.perfect}
+			<Confetti count={40} />
+			<div class="perfect" aria-hidden="true"><span>💯</span> Journée parfaite!</div>
+		{/if}
 	{/if}
 {/if}
 
@@ -247,10 +287,28 @@
 			<div class="ttl rarity-{capsule.item.rarity} item-name">{capsule.item.name}</div>
 			<p>{RARITY_INFO[capsule.item.rarity].label} · ⚡ {capsule.item.power} · ✨ +{capsule.stardust}</p>
 			<p class="small">{capsule.item.equipped ? (capsule.replaced ? `Équipé automatiquement (remplace « ${capsule.replaced} »)` : 'Équipé automatiquement') : 'Moins bon que ton équipement actuel : rangé au hangar.'}</p>
-			{#each capsule.achievements as a (a.code)}<p>🏆 Succès : {a.icon} {a.label}</p>{/each}
 			<span class="btn">Continuer</span>
 		{/if}
 	</button>
+{/if}
+
+<!-- Succès débloqués : après la montée de niveau ou la capsule -->
+{#if achQueue.length && !hold && !reward?.levelUp && !capsule}
+	<AchievementPop item={achQueue[0]} remaining={achQueue.length - 1} onnext={() => (achQueue = achQueue.slice(1))} />
+{/if}
+
+{#if devMessage}<div class="toast" role="status">{devMessage}</div>{/if}
+
+{#if data.devTools}
+	<details class="devtools">
+		<summary>🧪 Outils de test</summary>
+		<p class="small mut">Visibles seulement sur le serveur de test.</p>
+		<div class="dev-row">
+			<form method="POST" action="?/devResetDay" use:enhance><button class="chip">🔄 Recommencer la journée</button></form>
+			<form method="POST" action="?/devResetAchievements" use:enhance><button class="chip">🏆 Remettre les succès à zéro</button></form>
+			<form method="POST" action="?/devXp" use:enhance><button class="chip">⚡ +100 XP</button></form>
+		</div>
+	</details>
 {/if}
 
 <!-- Moment difficile -->
@@ -322,6 +380,24 @@
 	.breath { display: flex; align-items: center; gap: 12px; margin: 14px 0; font-size: 18px; }
 	.circle { width: 40px; height: 40px; border-radius: 50%; background: var(--ok); animation: breathe 8s ease-in-out infinite; }
 	@keyframes breathe { 0%, 100% { transform: scale(0.6); } 50% { transform: scale(1.2); } }
+	/* Poussière d'étoile */
+	.dust { position: relative; display: inline-flex; gap: 4px; align-items: center; }
+	.twinkle { display: inline-block; animation: twinkle 2.6s ease-in-out infinite; }
+	.dust-fly { position: absolute; right: 6px; top: -4px; font-size: 13px; font-weight: 900; color: var(--warn); pointer-events: none; animation: xp-fly 1.2s ease-out forwards; }
+	@keyframes twinkle { 50% { transform: rotate(20deg) scale(1.2); filter: brightness(1.4); } }
+
+	/* Journée parfaite */
+	.perfect { position: fixed; left: 50%; top: 30%; z-index: 25; transform: translateX(-50%); white-space: nowrap; pointer-events: none;
+		font-size: 30px; font-weight: 900; color: #ffe39a; text-shadow: 0 0 18px rgba(245, 184, 61, 0.9), 0 3px 0 #7a4b00;
+		animation: perfect 2.4s cubic-bezier(0.2, 1.4, 0.4, 1) forwards; }
+	.perfect span { display: inline-block; animation: wiggle 0.6s ease-in-out 3; }
+	@keyframes perfect { 0% { transform: translateX(-50%) scale(0.2); opacity: 0; } 15% { transform: translateX(-50%) scale(1.15); opacity: 1; } 25%, 80% { transform: translateX(-50%) scale(1); opacity: 1; } 100% { transform: translateX(-50%) translateY(-40px); opacity: 0; } }
+	@keyframes wiggle { 50% { transform: rotate(-15deg) scale(1.2); } }
+
+	.devtools { margin-top: 24px; border: 1.5px dashed var(--line); border-radius: var(--r); padding: 10px 14px; }
+	.devtools summary { cursor: pointer; font-weight: 700; }
+	.dev-row { display: flex; flex-wrap: wrap; }
+
 	/* Barre d'XP : reflet qui traverse quand on gagne de l'XP */
 	.xpbar i { position: relative; overflow: hidden; }
 	.shine { position: absolute; inset: 0; background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.75) 50%, transparent 80%); transform: translateX(-100%); animation: shine 1s ease-out 0.2s; }

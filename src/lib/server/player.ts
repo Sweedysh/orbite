@@ -320,3 +320,36 @@ export function exportData(userId: number) {
 		achievements: q('SELECT * FROM achievements WHERE user_id = ?')
 	};
 }
+
+// ---------- Outils de test (actifs seulement si DEV_TOOLS=true) ----------
+
+export const devToolsEnabled = () => process.env.DEV_TOOLS === 'true';
+
+/** Efface les coches et la capsule du jour (l'XP et l'équipement gagnés restent). */
+export function devResetDay(userId: number, tz: string) {
+	const today = todayIn(tz);
+	tx(() => {
+		db.prepare('DELETE FROM checks WHERE day = ? AND habit_id IN (SELECT id FROM habits WHERE user_id = ?)').run(today, userId);
+		db.prepare('DELETE FROM capsules WHERE user_id = ? AND day IN (?, ?)').run(userId, today, G.addDays(today, -1));
+	});
+}
+
+/** Efface les succès pour pouvoir les débloquer à nouveau. */
+export function devResetAchievements(userId: number) {
+	db.prepare('DELETE FROM achievements WHERE user_id = ?').run(userId);
+}
+
+/** Donne de l'XP d'un coup (pour voir la montée de niveau). */
+export function devGrantXp(userId: number, amount: number) {
+	return tx(() => {
+		const before = G.levelFromXp(getUser(userId).xp).level;
+		db.prepare('UPDATE users SET xp = xp + ? WHERE id = ?').run(amount, userId);
+		const after = G.levelFromXp(getUser(userId).xp).level;
+		const codes = [...(after >= 5 ? ['level_5'] : []), ...(after >= 10 ? ['level_10'] : [])];
+		return {
+			xp: amount, streak: 0, mission: null, perfect: false,
+			levelUp: after > before ? { level: after, title: G.titleFor(after) } : null,
+			achievements: unlock(userId, codes)
+		};
+	});
+}

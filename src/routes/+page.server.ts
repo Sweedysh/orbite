@@ -1,9 +1,10 @@
 import { fail } from '@sveltejs/kit';
-import { check, dashboard, openCapsule, relapse } from '#lib/server/player.js';
+import { check, dashboard, devGrantXp, devResetAchievements, devResetDay, devToolsEnabled, openCapsule, relapse } from '#lib/server/player.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = ({ locals }) => ({
 	name: locals.user!.displayName,
+	devTools: devToolsEnabled(),
 	...dashboard(locals.user!.id, locals.user!.tz)
 });
 
@@ -21,6 +22,20 @@ export const actions: Actions = {
 	relapse: async ({ request, locals }) => {
 		relapse(locals.user!.id, await habitId(request));
 		return { kind: 'relapse' as const };
+	},
+	devResetDay: ({ locals }) => {
+		if (!devToolsEnabled()) return fail(403);
+		devResetDay(locals.user!.id, locals.user!.tz);
+		return { kind: 'dev' as const, message: 'Journée remise à zéro 🔄' };
+	},
+	devResetAchievements: ({ locals }) => {
+		if (!devToolsEnabled()) return fail(403);
+		devResetAchievements(locals.user!.id);
+		return { kind: 'dev' as const, message: 'Succès remis à zéro 🏆' };
+	},
+	devXp: ({ locals }) => {
+		if (!devToolsEnabled()) return fail(403);
+		return { kind: 'check' as const, reward: devGrantXp(locals.user!.id, 100) };
 	},
 	capsule: async ({ locals }) => {
 		const r = openCapsule(locals.user!.id, locals.user!.tz);
