@@ -101,6 +101,8 @@
 		new Date(data.today + 'T12:00:00').toLocaleDateString('fr-CA', { weekday: 'long', day: 'numeric', month: 'long' })
 	);
 
+	const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
 	function since(iso: string | null) {
 		if (!iso) return '';
 		const ms = Date.now() - new Date(iso).getTime();
@@ -173,7 +175,7 @@
 
 {#each quits as h (h.id)}
 	<section class="quit">
-		<div class="small mut">{h.icon} {h.name.replace('Journée ', '')} depuis</div>
+		<div class="small mut">{h.icon} {cap(h.name.replace('Journée ', ''))} depuis</div>
 		<div class="timer">{since(h.quitSince)}</div>
 		<div class="row between small stats">
 			<span>💰 <b>{h.saved} $</b> économisés</span>

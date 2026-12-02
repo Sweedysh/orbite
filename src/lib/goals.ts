@@ -20,10 +20,20 @@ export type Question = {
 	options: { label: string; value: string }[];
 };
 
+export const CATEGORIES = [
+	{ id: 'arreter', label: 'Arrêter', icon: '🚫' },
+	{ id: 'sante', label: 'Santé', icon: '❤️' },
+	{ id: 'corps', label: 'Corps', icon: '💪' },
+	{ id: 'esprit', label: 'Esprit', icon: '🧠' },
+	{ id: 'productivite', label: 'Productivité', icon: '🎯' }
+] as const;
+export type Category = (typeof CATEGORIES)[number]['id'];
+
 export type Goal = {
 	id: string;
 	icon: string;
 	label: string;
+	category: Category;
 	questions: Question[];
 	build: (a: Record<string, string[]>) => NewHabit[];
 };
@@ -59,6 +69,7 @@ const frequency: Question = {
 export const GOALS: Goal[] = [
 	{
 		id: 'smoke',
+		category: 'arreter',
 		icon: '🚭',
 		label: 'Arrêter de fumer',
 		questions: [
@@ -96,6 +107,7 @@ export const GOALS: Goal[] = [
 	},
 	{
 		id: 'alcohol',
+		category: 'arreter',
 		icon: '🍺',
 		label: 'Moins d’alcool',
 		questions: [
@@ -117,6 +129,7 @@ export const GOALS: Goal[] = [
 	},
 	{
 		id: 'move',
+		category: 'corps',
 		icon: '🏃',
 		label: 'Bouger plus',
 		questions: [
@@ -153,6 +166,7 @@ export const GOALS: Goal[] = [
 	},
 	{
 		id: 'sleep',
+		category: 'sante',
 		icon: '😴',
 		label: 'Mieux dormir',
 		questions: [
@@ -178,6 +192,7 @@ export const GOALS: Goal[] = [
 	},
 	{
 		id: 'water',
+		category: 'sante',
 		icon: '💧',
 		label: 'Boire plus d’eau',
 		questions: [
@@ -195,6 +210,7 @@ export const GOALS: Goal[] = [
 	},
 	{
 		id: 'read',
+		category: 'esprit',
 		icon: '📚',
 		label: 'Lire plus',
 		questions: [
@@ -212,6 +228,7 @@ export const GOALS: Goal[] = [
 	},
 	{
 		id: 'calm',
+		category: 'esprit',
 		icon: '🧘',
 		label: 'Méditer / moins de stress',
 		questions: [
@@ -229,6 +246,7 @@ export const GOALS: Goal[] = [
 	},
 	{
 		id: 'screen',
+		category: 'productivite',
 		icon: '📱',
 		label: 'Moins d’écran',
 		questions: [
@@ -249,6 +267,7 @@ export const GOALS: Goal[] = [
 	},
 	{
 		id: 'food',
+		category: 'sante',
 		icon: '🥗',
 		label: 'Mieux manger',
 		questions: [
@@ -274,4 +293,90 @@ export const GOALS: Goal[] = [
 	}
 ];
 
-export const ICONS = ['✨', '🏃', '💧', '📚', '🧘', '🥗', '😴', '📵', '🎸', '✍️', '🧹', '💊', '🌱', '🦷', '💼', '🙏'];
+
+// ---------- Fabriques pour les objectifs simples ----------
+
+/** Objectif « à arrêter » : chrono + argent économisé, avec une question sur la dépense. */
+function quit(
+	id: string, icon: string, label: string, habit: string,
+	spend?: { label: string; per: 'jour' | 'semaine' | 'mois'; options: [string, number][] }
+): Goal {
+	const div = { jour: 1, semaine: 7, mois: 30 };
+	return {
+		id, icon, label, category: 'arreter',
+		questions: [
+			...(spend ? [{ id: 'spend', label: spend.label, options: spend.options.map(([l, v]) => ({ label: l, value: String(v) })) }] : []),
+			REASONS
+		],
+		build: (a) => [{
+			name: habit, icon, kind: 'quit', reasons: a.why ?? [],
+			costPerDay: spend ? Number(one(a, 'spend', String(spend.options[1][1]))) / div[spend.per] : 0
+		}]
+	};
+}
+
+/** Objectif « à prendre » avec une seule question à choix qui donne le nom de l'habitude. */
+function simple(
+	id: string, icon: string, label: string, category: Category,
+	q?: { label: string; options: [string, string][] }, withFreq = false
+): Goal {
+	return {
+		id, icon, label, category,
+		questions: [
+			...(q ? [{ id: 'pick', label: q.label, options: q.options.map(([l, v]) => ({ label: l, value: v })) }] : []),
+			...(withFreq ? [frequency] : [])
+		],
+		build: (a) => [{
+			name: q ? one(a, 'pick', q.options[0][1]) : label, icon, kind: 'build',
+			days: withFreq ? DAYS_PER_WEEK[one(a, 'freq', '7')] : EVERY_DAY
+		}]
+	};
+}
+
+const money = (...v: number[]): [string, number][] => v.map((n) => [`${n} $`, n]);
+
+const MORE_GOALS: Goal[] = [
+	// --- À arrêter ---
+	quit('porn', '🔞', 'Pornographie', 'Journée sans pornographie'),
+	quit('junk', '🍔', 'Malbouffe', 'Journée sans malbouffe', { label: 'Combien tu dépenses en malbouffe par semaine?', per: 'semaine', options: money(15, 30, 60, 100) }),
+	quit('energy', '⚡', 'Boissons énergisantes', 'Journée sans boisson énergisante', { label: 'Combien par jour?', per: 'jour', options: [['1 canette', 3.5], ['2 canettes', 7], ['3+ canettes', 11]] }),
+	quit('soda', '🥤', 'Boissons gazeuses / sucrées', 'Journée sans boisson sucrée', { label: 'Combien par jour?', per: 'jour', options: [['1', 2.5], ['2', 5], ['3+', 8]] }),
+	quit('vape', '💨', 'Vapoteuse', 'Journée sans vapoter', { label: 'Combien tu dépenses par semaine?', per: 'semaine', options: money(10, 20, 35, 50) }),
+	quit('cannabis', '🌿', 'Cannabis', 'Journée sans cannabis', { label: 'Combien tu dépenses par semaine?', per: 'semaine', options: money(15, 30, 60, 100) }),
+	quit('gambling', '🎰', 'Jeux d’argent / paris', 'Journée sans jeux d’argent', { label: 'Combien tu dépenses par semaine?', per: 'semaine', options: money(20, 50, 100, 250) }),
+	quit('shopping', '🛍️', 'Achats impulsifs', 'Journée sans achat impulsif', { label: 'Combien par mois en achats impulsifs?', per: 'mois', options: money(50, 100, 250, 500) }),
+	quit('caffeine', '☕', 'Trop de café / caféine', 'Journée sans café', { label: 'Combien de cafés par jour?', per: 'jour', options: [['1–2', 4], ['3–4', 8], ['5+', 12]] }),
+	quit('gaming', '🎮', 'Jeux vidéo excessifs', 'Journée sans jeux vidéo'),
+	quit('nails', '💅', 'Se ronger les ongles', 'Journée sans me ronger les ongles'),
+	quit('snooze', '⏰', 'Bouton « snooze »', 'Levé sans snooze'),
+
+	// --- Santé ---
+	simple('wake', '🌅', 'Se lever tôt', 'sante', { label: 'À quelle heure?', options: [['5 h 30', 'Levé à 5 h 30'], ['6 h', 'Levé à 6 h'], ['6 h 30', 'Levé à 6 h 30'], ['7 h', 'Levé à 7 h']] }),
+	simple('sleep8', '🛌', 'Dormir 7 à 8 h', 'sante', { label: 'Combien d’heures?', options: [['7 h', 'Dormir 7 h'], ['7 h 30', 'Dormir 7 h 30'], ['8 h', 'Dormir 8 h']] }),
+	simple('vitamins', '💊', 'Vitamines / médicaments', 'sante', { label: 'Quoi?', options: [['Vitamines', 'Prendre mes vitamines'], ['Médicaments', 'Prendre mes médicaments']] }),
+	simple('floss', '🦷', 'Fil dentaire', 'sante'),
+	simple('skincare', '🧴', 'Routine de soins', 'sante', { label: 'Quand?', options: [['Le matin', 'Soins du matin'], ['Le soir', 'Soins du soir']] }),
+	simple('fasting', '⏳', 'Jeûne intermittent', 'sante', { label: 'Quel jeûne?', options: [['14:10', 'Jeûne 14 h'], ['16:8', 'Jeûne 16 h'], ['18:6', 'Jeûne 18 h']] }, true),
+
+	// --- Corps ---
+	simple('steps', '🚶', '10 000 pas', 'corps', { label: 'Combien de pas?', options: [['6 000', '6 000 pas'], ['8 000', '8 000 pas'], ['10 000', '10 000 pas'], ['12 000', '12 000 pas']] }),
+	simple('cold', '🚿', 'Douche froide', 'corps', { label: 'Combien de temps?', options: [['30 s', 'Douche froide 30 s'], ['1 min', 'Douche froide 1 min'], ['2 min', 'Douche froide 2 min']] }),
+	simple('outside', '🌳', 'Sortir dehors', 'corps', { label: 'Combien de temps?', options: [['15 min', 'Dehors 15 min'], ['30 min', 'Dehors 30 min'], ['1 h', 'Dehors 1 h']] }),
+
+	// --- Esprit ---
+	simple('journal', '📓', 'Journal', 'esprit', { label: 'Quoi écrire?', options: [['3 lignes', 'Écrire 3 lignes'], ['1 page', 'Écrire 1 page']] }),
+	simple('gratitude', '🙏', 'Gratitude', 'esprit', { label: 'Combien de choses?', options: [['1 chose', '1 chose positive'], ['3 choses', '3 gratitudes']] }),
+	simple('language', '🗣️', 'Apprendre une langue', 'esprit', { label: 'Combien de temps?', options: [['10 min', 'Langue 10 min'], ['20 min', 'Langue 20 min'], ['30 min', 'Langue 30 min']] }, true),
+	simple('music', '🎸', 'Pratiquer un instrument', 'esprit', { label: 'Combien de temps?', options: [['15 min', 'Instrument 15 min'], ['30 min', 'Instrument 30 min'], ['1 h', 'Instrument 1 h']] }, true),
+	simple('call', '☎️', 'Appeler un proche', 'esprit', undefined, true),
+
+	// --- Productivité ---
+	simple('focus', '🎯', 'Travail concentré', 'productivite', { label: 'Combien de blocs de 25 min?', options: [['1 bloc', '1 bloc concentré'], ['2 blocs', '2 blocs concentrés'], ['4 blocs', '4 blocs concentrés']] }, true),
+	simple('morning', '📵', 'Pas de téléphone le matin', 'productivite', { label: 'Pendant combien de temps?', options: [['30 min', 'Pas de téléphone 30 min au réveil'], ['1 h', 'Pas de téléphone 1 h au réveil']] }),
+	simple('bed', '🛏️', 'Faire son lit', 'productivite'),
+	simple('tidy', '🧹', 'Ranger 10 minutes', 'productivite'),
+	simple('save', '💰', 'Épargner / dépenses', 'productivite', { label: 'Quoi?', options: [['Noter mes dépenses', 'Noter mes dépenses'], ['Aucune dépense inutile', 'Aucune dépense inutile']] })
+];
+GOALS.push(...MORE_GOALS);
+
+export const ICONS = ['✨', '🏃', '💧', '📚', '🧘', '🥗', '😴', '📵', '🎸', '✍️', '🧹', '💊', '🌱', '🦷', '💼', '🙏', '🌅', '🚿', '🌳', '🗣️', '🎯', '💰', '☎️', '🛏️', '🔞', '🍔', '⚡', '🥤', '🎮', '☕'];

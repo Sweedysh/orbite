@@ -4,8 +4,8 @@
 
 Chaque habitude cochée te donne de l'XP et lance une attaque contre les aliens de l'espace. Chaque journée te rapporte une capsule d'équipement. Mais rien n'avance si tu n'agis pas dans la vraie vie : on coche, puis on ferme l'app.
 
-- 🎯 **Accueil à choix** : « Qu'est-ce que tu veux changer? » puis quelques questions à cliquer. Pas besoin d'écrire.
-- 🌱 **Habitudes à prendre** (marcher, lire, boire de l'eau…) et 🚭 **habitudes à arrêter** (fumer, alcool…) avec un chrono, l'argent économisé, un bouton « J'ai une envie » et un bouton « J'ai rechuté » sans culpabilisation.
+- 🎯 **Accueil à choix** : « Qu'est-ce que tu veux changer? » parmi **40 objectifs** en 5 catégories (Arrêter, Santé, Corps, Esprit, Productivité), puis quelques questions à cliquer. Pas besoin d'écrire.
+- 🌱 **Habitudes à prendre** (marcher, lire, boire de l'eau…) et 🚭 **habitudes à arrêter** (fumer, alcool, pornographie, malbouffe, boissons énergisantes, vapoteuse, jeux d'argent…) avec un chrono, l'argent économisé, un bouton « J'ai une envie » et un bouton « J'ai rechuté » sans culpabilisation.
 - 🔥 **Séries avec jour de grâce** : un oubli par semaine ne casse pas ta série.
 - 🚀 **Le jeu** : XP et niveaux, expédition de secteur en secteur, gardiens de planète, capsules bronze, argent et or, équipement qui s'équipe tout seul, poussière d'étoile pour l'améliorer, succès.
 - 👨‍👩‍👧 **Plusieurs comptes** sur un même serveur.
