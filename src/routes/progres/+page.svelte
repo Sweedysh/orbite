@@ -23,7 +23,7 @@
 		</div>
 		<div class="heat" role="img" aria-label="Calendrier des 6 dernières semaines">
 			{#each DAYS as d, i (i)}<span class="dow">{d}</span>{/each}
-			{#each h.cells as c (c.day)}<i class={c.state} title={c.day}></i>{/each}
+			{#each h.cells as c, i (c.day)}<i class={c.state} title={c.day} style="--i:{i}"></i>{/each}
 		</div>
 		<details>
 			<summary class="mut small">Options</summary>
@@ -47,7 +47,9 @@
 	.heat { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
 	.dow { text-align: center; font-size: 11px; color: var(--mut); }
 	.heat i { aspect-ratio: 1; border-radius: 6px; background: var(--line); }
-	.heat i.done { background: var(--ok); }
+	.heat i.done { background: var(--ok); box-shadow: 0 0 6px color-mix(in srgb, var(--ok) 45%, transparent); }
+	.heat i { animation: cell 0.35s ease-out both; animation-delay: calc(var(--i) * 12ms); }
+	@keyframes cell { from { transform: scale(0.3); opacity: 0; } }
 	.heat i.miss { background: color-mix(in srgb, var(--bad) 25%, var(--line)); }
 	.heat i.off { background: transparent; border: 1.5px dashed var(--line); }
 	.heat i.future, .heat i.before { background: transparent; }

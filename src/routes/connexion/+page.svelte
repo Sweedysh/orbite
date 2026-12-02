@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Starfield from '#lib/components/Starfield.svelte';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -8,6 +9,7 @@
 </script>
 
 <div class="hero">
+	<div class="sky" aria-hidden="true"><Starfield /></div>
 	<div class="logo" aria-hidden="true">🧑‍🚀</div>
 	<h1>Orbite</h1>
 	<p class="mut">Tes habitudes font avancer ton astronaute.</p>
@@ -35,8 +37,12 @@
 </form>
 
 <style>
-	.hero { text-align: center; margin: 40px 0 28px; }
-	.logo { font-size: 64px; }
+	.hero { position: relative; text-align: center; margin: 20px 0 24px; padding: 28px 0 22px; border-radius: var(--r); background: var(--space); color: #fff; overflow: hidden; }
+	.hero > :not(.sky) { position: relative; }
+	.hero p { color: rgba(255, 255, 255, 0.8); }
+	.sky { position: absolute; inset: 0; }
+	.logo { font-size: 64px; display: inline-block; animation: drift-astro 5s ease-in-out infinite; }
+	@keyframes drift-astro { 0%, 100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-10px) rotate(6deg); } }
 	h1 { font-size: 34px; margin-top: 6px; }
 	.tabs { display: flex; gap: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 5px; margin-bottom: 14px; }
 	.tabs button { flex: 1; border: 0; background: none; padding: 10px; border-radius: 999px; color: var(--mut); font-weight: 700; }
