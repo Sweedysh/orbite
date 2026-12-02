@@ -25,4 +25,9 @@ volumes:
   orbite-test-data:
 
 networks:
+  # Sous-réseau FIXE : sans ça, Docker peut choisir une plage 192.168.x.x qui entre en conflit
+  # avec le réseau de la maison et couper l'accès à la machine (c'est arrivé sur arsenic).
   orbite-test-net:
+    ipam:
+      config:
+        - subnet: 10.253.100.0/24

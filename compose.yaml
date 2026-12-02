@@ -6,6 +6,8 @@ services:
       - "3000:3000"
     volumes:
       - orbite-data:/data
+    networks:
+      - orbite-net
     environment:
       # Adresse publique du site. Obligatoire derrière un nom de domaine (ex. https://habitudes.mondomaine.com)
       ORIGIN: http://localhost:3000
@@ -14,3 +16,10 @@ services:
 
 volumes:
   orbite-data:
+
+networks:
+  # Sous-réseau fixe pour éviter un conflit avec le réseau local (à adapter si déjà utilisé).
+  orbite-net:
+    ipam:
+      config:
+        - subnet: 10.253.101.0/24
