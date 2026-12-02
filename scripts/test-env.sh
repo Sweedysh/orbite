@@ -8,7 +8,10 @@
 #   ./scripts/test-env.sh down    arrête le conteneur (garde les données)
 set -eu
 cd "$(dirname "$0")/.."
+# Réglages locaux (adresse réseau de la machine, etc.) : fichier .env, non versionné.
+[ -f .env ] && . ./.env
 PORT="${ORBITE_TEST_PORT:-3100}"
+URL="${ORBITE_TEST_ORIGIN:-http://localhost:$PORT}"
 DC="docker compose -f compose.test.yaml"
 
 case "${1:-}" in
@@ -16,11 +19,11 @@ case "${1:-}" in
 		$DC up -d --build
 		echo "Attente du démarrage..."
 		for i in $(seq 1 30); do
-			curl -sf -o /dev/null "http://localhost:$PORT/connexion" && { echo "Orbite (test) : http://localhost:$PORT"; exit 0; }
+			curl -sf -o /dev/null "$URL/connexion" && { echo "Orbite (test) : $URL"; exit 0; }
 			sleep 1
 		done
 		echo "Le conteneur ne répond pas. Journaux :"; $DC logs --tail 50; exit 1 ;;
-	smoke) ./scripts/smoke.sh "http://localhost:$PORT" ;;
+	smoke) ./scripts/smoke.sh "$URL" ;;
 	logs) $DC logs -f ;;
 	db) docker exec -it orbite-test sqlite3 /data/orbite.db ;;
 	reset) $DC down -v ;;
