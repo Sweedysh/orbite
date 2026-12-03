@@ -12,7 +12,7 @@ Chaque habitude cochée te donne de l'XP et lance une attaque contre les aliens 
 - 👨‍👩‍👧 **Plusieurs comptes** sur un même serveur.
 - 🔒 **Tes données chez toi** : une seule base SQLite, export JSON en 1 clic, aucun pisteur.
 - 🛡️ **Sécurité** : blocage après 5 mauvais mots de passe, limite d'inscriptions, politique de sécurité du contenu (CSP) et en-têtes de sécurité.
-- 🎨 **Thèmes** : Bleu royal (sombre, par défaut) et Doux pastel.
+- 🎨 **Apparence** : 6 thèmes (Bleu royal, Nébuleuse, Aurore, Supernova, Pixel rétro, Doux pastel), polices Orbitron + Exo 2 hébergées localement, aliens et boss générés en SVG (chaque secteur a sa créature), équipement illustré, effets sonores synthétisés (optionnels), 18 astronautes au choix.
 - 📱 **S’installe comme une app** sur le téléphone (PWA).
 
 ## Installer avec Docker

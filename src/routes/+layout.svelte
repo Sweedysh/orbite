@@ -1,4 +1,7 @@
 <script lang="ts">
+	import '@fontsource-variable/exo-2';
+	import '@fontsource-variable/orbitron';
+	import '@fontsource/press-start-2p/latin-400.css';
 	import '../app.css';
 	import { page } from '$app/state';
 	import { onNavigate } from '$app/navigation';

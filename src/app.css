@@ -16,12 +16,84 @@
 	--bad: #ff6b85;
 	--space: linear-gradient(160deg, #050a22, #12206a 60%, #2a44b8);
 	--r: 18px;
-	--font: 'Nunito', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+	--font: 'Exo 2 Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+	--font-display: 'Orbitron Variable', 'Exo 2 Variable', system-ui, sans-serif;
 	--rare-commune: #b3bcd9;
 	--rare-rare: #5fb0ff;
 	--rare-epique: #c28bff;
 	--rare-legendaire: #f5b83d;
 }
+
+[data-theme='nebuleuse'] {
+	color-scheme: dark;
+	--bg: #140a24;
+	--panel: #1d0f33;
+	--card: #26143f;
+	--line: #3d2463;
+	--txt: #f6eefe;
+	--mut: #b9a3d6;
+	--acc: #b545e8;
+	--acc-txt: #ffffff;
+	--ok: #3fd6a0;
+	--warn: #ffb86b;
+	--bad: #ff5f8f;
+	--space: linear-gradient(160deg, #12051f, #3a0f5c 55%, #a3307a);
+}
+
+[data-theme='aurore'] {
+	color-scheme: dark;
+	--bg: #061a1c;
+	--panel: #0a2427;
+	--card: #0e2f33;
+	--line: #1d4d52;
+	--txt: #e9fbf7;
+	--mut: #9cc9c2;
+	--acc: #17a88c;
+	--acc-txt: #ffffff;
+	--ok: #7be495;
+	--warn: #f6c85f;
+	--bad: #ff6b7a;
+	--space: linear-gradient(160deg, #03181c, #0d4a4f 55%, #1f8f6f);
+}
+
+[data-theme='supernova'] {
+	color-scheme: dark;
+	--bg: #0d0b0a;
+	--panel: #17120f;
+	--card: #201813;
+	--line: #3a2a1f;
+	--txt: #fff3e8;
+	--mut: #c9ab93;
+	--acc: #e85d12;
+	--acc-txt: #ffffff;
+	--ok: #3ccf91;
+	--warn: #ffc23d;
+	--bad: #ff4d4d;
+	--space: linear-gradient(160deg, #0a0605, #3d1405 55%, #c2410c);
+}
+
+[data-theme='pixel'] {
+	color-scheme: dark;
+	--bg: #14141f;
+	--panel: #1d1d2b;
+	--card: #262638;
+	--line: #3d3d5c;
+	--txt: #f4f4e8;
+	--mut: #a3a3c2;
+	--acc: #ffcc00;
+	--acc-txt: #14141f;
+	--ok: #4ade80;
+	--warn: #ff8c42;
+	--bad: #ff4d6d;
+	--space: linear-gradient(180deg, #0b0b16, #1b1b3a);
+	--r: 4px;
+	--font-display: 'Press Start 2P', monospace;
+}
+/* Pixel rétro : ombres dures, coins carrés. */
+[data-theme='pixel'] .card,
+[data-theme='pixel'] .btn { box-shadow: 4px 4px 0 #000; border-radius: 4px; }
+[data-theme='pixel'] h1,
+[data-theme='pixel'] h2 { font-size: 14px !important; line-height: 1.6; }
 
 [data-theme='pastel'] {
 	color-scheme: light;
@@ -38,7 +110,7 @@
 	--bad: #e0526b;
 	--space: linear-gradient(160deg, #2d2a4a, #4b3f72 60%, #7a5c8f);
 	--r: 18px;
-	--font: 'Nunito', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+	--font: 'Exo 2 Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
 	--rare-commune: #9a95a3;
 	--rare-rare: #3b8fd9;
 	--rare-epique: #9b59d0;
@@ -46,6 +118,13 @@
 }
 
 * { box-sizing: border-box; }
+
+/* Polices : Orbitron pour les titres et les chiffres, Exo 2 pour le texte (hébergées par le site). */
+h1, h2, h3, .btn, .kicker, .ttl, .lvl, .timer, .combo, .banner, .dmg, .stats b, .big {
+	font-family: var(--font-display, var(--font));
+	letter-spacing: 0.02em;
+}
+h1, h2, h3 { font-weight: 700; }
 html, body { margin: 0; }
 body {
 	background: var(--bg);

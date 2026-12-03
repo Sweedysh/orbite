@@ -2,12 +2,15 @@
 	import { untrack } from 'svelte';
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
-	import { TIER_INFO, RARITY_INFO, SLOT_INFO } from '#lib/game.js';
+	import { TIER_INFO, RARITY_INFO } from '#lib/game.js';
 	import Arena from '#lib/components/Arena.svelte';
 	import Burst from '#lib/components/Burst.svelte';
+	import Alien from '#lib/components/Alien.svelte';
+	import GearIcon from '#lib/components/GearIcon.svelte';
 	import Confetti from '#lib/components/Confetti.svelte';
 	import AchievementPop from '#lib/components/AchievementPop.svelte';
 	import { Tween } from 'svelte/motion';
+	import { play } from '#lib/sound.js';
 	import { cubicOut } from 'svelte/easing';
 	import type { PageProps } from './$types';
 
@@ -81,12 +84,17 @@
 	const attack = $derived(
 		form?.kind === 'attack' ? { id: actionId, hits: form.attack.hits, startHp: form.attack.startHp, startDamage: form.attack.startDamage } : null
 	);
+	// Son de montée de niveau quand la fenêtre apparaît.
+	$effect(() => {
+		if (reward?.levelUp && !hold) play('levelup');
+	});
 	const taskError = $derived(form?.kind === 'taskError' ? form.error : null);
 
 	// Effet sur le bouton coché : petite explosion + « +XP » qui s'envole.
 	let pops = $state<Record<number, number>>({});
 	let popXp = $state<Record<number, number>>({});
 	const onCheck = (id: number, xp: number) => () => {
+		play('pop');
 		pops[id] = (pops[id] ?? 0) + 1;
 		popXp[id] = xp;
 	};
@@ -96,8 +104,9 @@
 	$effect(() => {
 		if (!capsule) return;
 		capsuleStage = 'shake';
+		play('shake');
 		const t1 = setTimeout(() => (capsuleStage = 'flash'), 1100);
-		const t2 = setTimeout(() => (capsuleStage = 'reveal'), 1400);
+		const t2 = setTimeout(() => { capsuleStage = 'reveal'; play('reveal'); }, 1400);
 		return () => { clearTimeout(t1); clearTimeout(t2); };
 	});
 	function tapCapsule() {
@@ -194,7 +203,7 @@
 </Arena>
 
 <section class="boss-card" class:won={data.boss.defeated}>
-	<span class="boss-ico" aria-hidden="true">{data.boss.icon}</span>
+	<span class="boss-ico"><Alien seed={Number(data.boss.week.replaceAll('-', '')) % 99991} boss size={58} label={data.boss.name} /></span>
 	<div class="boss-info">
 		<b>{data.boss.name}</b>
 		<div class="small mut">
@@ -359,7 +368,7 @@
 		{:else}
 			<div class="reveal">
 				<span class="rays rarity-rays" aria-hidden="true"></span>
-				<div class="item-ico" aria-hidden="true">{SLOT_INFO[capsule.item.slot].icon}</div>
+				<div class="item-ico"><GearIcon slot={capsule.item.slot} rarity={capsule.item.rarity} size={104} /></div>
 				<Burst count={20} distance={100} size={7} duration={900} colors={['var(--glow)', '#ffffff']} />
 			</div>
 			{#if capsule.extra}<p class="extra">{capsule.extra}</p>{/if}
@@ -500,7 +509,7 @@
 	/* Boss de la semaine */
 	.boss-card { display: flex; align-items: center; gap: 12px; background: linear-gradient(135deg, color-mix(in srgb, var(--bad) 18%, var(--card)), var(--card)); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; margin-bottom: 12px; }
 	.boss-card.won { background: linear-gradient(135deg, color-mix(in srgb, var(--ok) 20%, var(--card)), var(--card)); }
-	.boss-ico { font-size: 38px; animation: bob 3s ease-in-out infinite; }
+	.boss-ico { flex: none; animation: bob 3s ease-in-out infinite; }
 	.boss-info { flex: 1; min-width: 0; }
 	.boss-bar { margin-top: 6px; height: 7px; }
 	.boss-bar i { background: linear-gradient(90deg, var(--bad), var(--warn)); }

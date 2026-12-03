@@ -2,6 +2,16 @@
 	import { enhance } from '$app/forms';
 	import { THEMES } from '#lib/themes.js';
 	import { PEOPLE, TONES, avatarOf, parseAvatar } from '#lib/avatars.js';
+	import { play, setSoundEnabled, soundEnabled } from '#lib/sound.js';
+	import { onMount } from 'svelte';
+
+	let sound = $state(false);
+	onMount(() => (sound = soundEnabled()));
+	function toggleSound() {
+		sound = !sound;
+		setSoundEnabled(sound);
+		if (sound) play('levelup');
+	}
 	import type { PageProps } from './$types';
 	let { data, form }: PageProps = $props();
 	const current = $derived(parseAvatar(data.user.avatar));
@@ -40,6 +50,11 @@
 		</div>
 	</form>
 </section>
+
+<div class="card row between">
+	<div><b>Effets sonores</b><div class="small mut">Tirs, capsules, niveaux. Réglage gardé sur cet appareil.</div></div>
+	<button class="switch" class:on={sound} role="switch" aria-checked={sound} aria-label="Effets sonores" onclick={toggleSound}><span></span></button>
+</div>
 
 <form method="POST" action="?/theme" class="card">
 	<b>Thème</b>
@@ -102,6 +117,10 @@
 	.bad { color: var(--bad); }
 	.btn.danger { background: var(--bad); }
 	.themes { margin-top: 10px; }
+	.switch { flex: none; width: 52px; height: 30px; border-radius: 99px; border: 0; background: var(--line); position: relative; transition: background 0.2s; }
+	.switch span { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform 0.25s cubic-bezier(0.3, 1.5, 0.5, 1); }
+	.switch.on { background: var(--ok); }
+	.switch.on span { transform: translateX(22px); }
 	.preview { font-size: 64px; text-align: center; margin: 6px 0; animation: bob 3s ease-in-out infinite; }
 	.lbl { margin: 10px 0 6px; font-weight: 700; }
 	.mini { font-size: 18px; }

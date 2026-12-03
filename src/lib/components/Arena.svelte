@@ -2,7 +2,9 @@
 	import type { Snippet } from 'svelte';
 	import { alienFor, isBoss } from '#lib/game.js';
 	import Burst from './Burst.svelte';
+	import Alien from './Alien.svelte';
 	import Starfield from './Starfield.svelte';
+	import { play } from '#lib/sound.js';
 
 	type Expedition = { sector: number; damage: number; hp: number; boss: boolean; icon: string; name: string };
 	type Hit = {
@@ -55,9 +57,11 @@
 				phase = 'shot';
 				combo = h.combo;
 				finalHit = h.final;
+				play(h.final ? 'final' : 'zap');
 			});
 			at(t + 160, () => {
 				phase = 'hit';
+				play('hit');
 				pops = [...pops, { id: i, value: h.damage, final: h.final }];
 				at(950, () => (pops = pops.filter((p) => p.id !== i)));
 				if (h.final) {
@@ -71,6 +75,7 @@
 				const boss = h.cleared.some(isBoss);
 				at(t + 380, () => {
 					phase = 'boom';
+					play('boom');
 					banner = boss ? '🪐 Planète libérée!' : h.cleared.length > 1 ? `${h.cleared.length} secteurs libérés!` : `Secteur ${h.cleared[0]} libéré!`;
 				});
 				at(t + 900, () => {
@@ -118,7 +123,7 @@
 
 		<span class="alien-wrap">
 			{#key phase === 'warp' ? `w${shown.sector}` : 'same'}
-				<span class="alien" class:boss class:hit={phase === 'hit'} class:boom={phase === 'boom'} class:warp={phase === 'warp'}>{alien.icon}</span>
+				<span class="alien" class:boss class:hit={phase === 'hit'} class:boom={phase === 'boom'} class:warp={phase === 'warp'}><Alien seed={shown.sector} {boss} size={boss ? 78 : 58} label={alien.name} /></span>
 			{/key}
 			{#each pops as p (p.id)}
 				<span class="dmg" class:final={p.final} style="--x:{((p.id * 37) % 40) - 20}px">-{p.value}</span>

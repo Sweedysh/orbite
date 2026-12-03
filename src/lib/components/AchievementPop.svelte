@@ -1,9 +1,15 @@
 <script lang="ts">
 	import Burst from './Burst.svelte';
 	import Confetti from './Confetti.svelte';
+	import { play } from '#lib/sound.js';
 
 	type Achievement = { code: string; icon: string; label: string; hint: string };
 	let { item, remaining = 0, onnext }: { item: Achievement; remaining?: number; onnext: () => void } = $props();
+	$effect(() => {
+		void item.code;
+		const t = setTimeout(() => play('achievement'), 350);
+		return () => clearTimeout(t);
+	});
 </script>
 
 {#key item.code}

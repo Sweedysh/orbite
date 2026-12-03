@@ -3,6 +3,7 @@
 	import { RARITY_INFO } from '#lib/game.js';
 	import type { PageProps } from './$types';
 	import Burst from '#lib/components/Burst.svelte';
+	import GearIcon from '#lib/components/GearIcon.svelte';
 	let { data }: PageProps = $props();
 	let upgraded = $state<{ id: number; n: number } | null>(null);
 	let n = 0;
@@ -32,7 +33,7 @@
 {#each data.slots as s (s.slot)}
 	<div class="item glow-{s.item?.rarity ?? 'none'}" class:flash={upgraded && upgraded.id === s.item?.id}>
 		{#key upgraded?.n}{#if upgraded && upgraded.id === s.item?.id}<Burst count={14} distance={70} size={6} />{/if}{/key}
-		<span class="ico" aria-hidden="true">{s.icon}</span>
+		<span class="ico"><GearIcon slot={s.slot} rarity={s.item?.rarity ?? 'commune'} size={40} /></span>
 		<div class="info">
 			{#if s.item}
 				<b class="rarity-{s.item.rarity}">{s.item.name}{s.item.level ? ` +${s.item.level}` : ''}</b>
@@ -55,6 +56,7 @@
 		<summary class="mut small">Rangés au hangar ({data.spare.length})</summary>
 		{#each data.spare as i (i.id)}
 			<div class="item small-item">
+				<GearIcon slot={i.slot} rarity={i.rarity} size={30} />
 				<div class="info"><b class="rarity-{i.rarity}">{i.name}</b><div class="small mut">⚡ {i.total} · recyclage ✨{i.value}</div></div>
 				<form method="POST" action="?/equip" use:enhance><input type="hidden" name="id" value={i.id} /><button class="chip">Équiper</button></form>
 			</div>

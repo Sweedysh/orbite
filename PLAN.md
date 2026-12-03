@@ -95,9 +95,9 @@ Si des contributeurs externes envoient du code, il faudra leur faire accepter un
 - [x] Tâches ponctuelles (à faire une seule fois, donnent de l'XP)
 
 **Apparence**
-- [ ] Nouveaux thèmes : Nébuleuse, Aurore, Supernova, Pixel rétro
-- [ ] Polices Orbitron (titres, chiffres) + Exo 2 (texte), hébergées localement
-- [ ] Vraies illustrations SVG (aliens, boss, équipement) à la place des emojis
-- [ ] Effets sonores courts, désactivés par défaut
+- [x] Nouveaux thèmes : Nébuleuse, Aurore, Supernova, Pixel rétro
+- [x] Polices Orbitron (titres, chiffres) + Exo 2 (texte), hébergées localement
+- [x] Vraies illustrations SVG (aliens, boss, équipement) à la place des emojis
+- [x] Effets sonores courts, désactivés par défaut
 
 **Fait le 2026-12-03** : choix de l'astronaute (18 combinaisons), en-tête sans salutation, compte « debug », changement de mot de passe, désactivation et suppression du compte, bouton « Ajouter » dans la liste du jour.
