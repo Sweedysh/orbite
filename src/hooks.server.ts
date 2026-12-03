@@ -29,7 +29,14 @@ const app: Handle = async ({ event, resolve }) => {
 	const isPublic = PUBLIC.some((p) => path.startsWith(p));
 	if (!event.locals.user && !isPublic) redirect(303, '/connexion');
 	if (event.locals.user && !event.locals.user.onboarded && !path.startsWith('/bienvenue') && !isPublic) redirect(303, '/bienvenue');
-	return resolve(event, {
+	const res = await resolve(event, {
 		transformPageChunk: ({ html }) => html.replace('%theme%', event.locals.user?.theme ?? DEFAULT_THEME).replace('%theme-color%', themeColor(event.locals.user?.theme ?? DEFAULT_THEME))
 	});
+	// En-têtes de sécurité : pas d'intégration dans un autre site, pas de devinette de type, etc.
+	res.headers.set('X-Frame-Options', 'DENY');
+	res.headers.set('X-Content-Type-Options', 'nosniff');
+	res.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+	res.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+	if (event.url.protocol === 'https:') res.headers.set('Strict-Transport-Security', 'max-age=31536000');
+	return res;
 };

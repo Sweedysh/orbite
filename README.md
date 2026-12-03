@@ -10,6 +10,7 @@ Chaque habitude cochée te donne de l'XP et lance une attaque contre les aliens 
 - 🚀 **Le jeu** : XP et niveaux, expédition de secteur en secteur, gardiens de planète, capsules bronze, argent et or, équipement qui s'équipe tout seul, poussière d'étoile pour l'améliorer, succès.
 - 👨‍👩‍👧 **Plusieurs comptes** sur un même serveur.
 - 🔒 **Tes données chez toi** : une seule base SQLite, export JSON en 1 clic, aucun pisteur.
+- 🛡️ **Sécurité** : blocage après 5 mauvais mots de passe, limite d'inscriptions, politique de sécurité du contenu (CSP) et en-têtes de sécurité.
 - 🎨 **Thèmes** : Bleu royal (sombre, par défaut) et Doux pastel.
 - 📱 **S’installe comme une app** sur le téléphone (PWA).
 
@@ -32,6 +33,8 @@ Ouvre ensuite http://localhost:3000.
 | `DATA_DIR` | `/data` | Dossier de la base SQLite |
 | `DEV_TOOLS` | `false` | `true` = boutons de test (recommencer la journée, remettre les succès ou toute la progression à zéro, +100 XP). **Jamais en production.** |
 | `LOG_REQUESTS` | `false` | `true` = journal de chaque visite |
+| `ADDRESS_HEADER` | `x-real-ip` (compose) | En-tête qui contient la vraie IP du visiteur derrière le proxy |
+| `RATE_LIMITS` | activé | `off` = désactive les limites d'essais (tests automatiques seulement) |
 
 **Sauvegarde** : copie le fichier `orbite.db` du volume `/data`.
 

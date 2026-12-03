@@ -20,6 +20,8 @@ services:
       LOG_REQUESTS: "true"
       # Boutons de test (recommencer la journée, etc.). Ne jamais activer en production.
       DEV_TOOLS: "true"
+      # Pas de limite d'essais ici : les tests automatiques créent beaucoup de comptes.
+      RATE_LIMITS: "off"
     mem_limit: 256m
     cpus: 1.0
 
