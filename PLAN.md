@@ -82,3 +82,22 @@ Tant que tu es le seul auteur du code, tu peux toujours :
 - garder des **extras payants** dans un projet séparé.
 
 Si des contributeurs externes envoient du code, il faudra leur faire accepter un accord de contribution (CLA) pour garder ces options. L'AGPL empêche surtout qu'un concurrent prenne ton code et en fasse un service fermé.
+
+## 11. Prochaines étapes choisies (2026-12-03)
+**Sécurité**
+- [ ] Courriel sur le compte + vérification par courriel (SMTP configurable : SMTP_HOST, SMTP_USER… dans le .env)
+- [ ] « Mot de passe oublié » par courriel (lien à usage unique, expire en 30 min)
+
+**Jeu**
+- [ ] Attaque déclenchée par le joueur : chaque habitude = 1 charge ⚡, bouton « Attaquer » (rafale, combo, coup final)
+- [ ] Bonus de longues séries : paliers 7 / 30 / 100 / 365 jours → capsule spéciale garantie, titre, badge
+- [ ] Boss de la semaine : gros boss le lundi, vaincu en réussissant sa semaine, récompense le dimanche
+- [ ] Tâches ponctuelles (à faire une seule fois, donnent de l'XP)
+
+**Apparence**
+- [ ] Nouveaux thèmes : Nébuleuse, Aurore, Supernova, Pixel rétro
+- [ ] Polices Orbitron (titres, chiffres) + Exo 2 (texte), hébergées localement
+- [ ] Vraies illustrations SVG (aliens, boss, équipement) à la place des emojis
+- [ ] Effets sonores courts, désactivés par défaut
+
+**Fait le 2026-12-03** : choix de l'astronaute (18 combinaisons), en-tête sans salutation, compte « debug », changement de mot de passe, désactivation et suppression du compte, bouton « Ajouter » dans la liste du jour.
