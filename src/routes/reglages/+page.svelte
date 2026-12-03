@@ -17,8 +17,8 @@
 		<span>Fuseau horaire <small class="mut">(définit quand ta journée commence)</small></span>
 		<select name="tz" value={data.user.tz}>{#each zones as z (z)}<option>{z}</option>{/each}</select>
 	</label>
-	{#if form?.error}<p class="error">{form.error}</p>{/if}
-	{#if form?.saved}<p class="ok">Enregistré ✓</p>{/if}
+	{#if form?.error && !form?.section}<p class="error">{form.error}</p>{/if}
+	{#if form?.saved && !form?.section}<p class="ok">Enregistré ✓</p>{/if}
 	<button class="btn">Enregistrer</button>
 </form>
 
@@ -58,6 +58,36 @@
 	<a class="btn ghost" href="/export" download>⬇️ Exporter mes données (JSON)</a>
 </div>
 
+<form method="POST" action="?/password" use:enhance class="card">
+	<b>Changer mon mot de passe</b>
+	<label class="field"><span>Mot de passe actuel</span><input name="current" type="password" required autocomplete="current-password" /></label>
+	<label class="field"><span>Nouveau mot de passe (8 caractères min.)</span><input name="next" type="password" required minlength="8" maxlength="200" autocomplete="new-password" /></label>
+	{#if form?.section === 'password' && form?.error}<p class="error">{form.error}</p>{/if}
+	{#if form?.section === 'password' && form?.saved}<p class="ok">Mot de passe changé ✓ (tes autres appareils ont été déconnectés)</p>{/if}
+	<button class="btn">Changer le mot de passe</button>
+</form>
+
+<details class="card danger-zone">
+	<summary><b>Mon compte</b> <span class="mut small">— désactiver ou supprimer</span></summary>
+	<p class="small mut">Ta vie privée compte. Tu peux mettre ton compte en pause, ou tout effacer pour de bon.</p>
+	{#if form?.section === 'account' && form?.error}<p class="error">{form.error}</p>{/if}
+
+	<form method="POST" action="?/disable" class="sub">
+		<b>⏸️ Désactiver mon compte</b>
+		<p class="small mut">Tu es déconnecté partout et ton compte est mis en pause. Tes données restent; il suffit de te reconnecter pour le réactiver.</p>
+		<label class="field"><span>Mot de passe</span><input name="current" type="password" required autocomplete="current-password" /></label>
+		<button class="btn ghost">Désactiver mon compte</button>
+	</form>
+
+	<form method="POST" action="?/delete" class="sub">
+		<b class="bad">🗑️ Supprimer définitivement</b>
+		<p class="small mut">Efface immédiatement ton compte et <b>toutes</b> tes données : habitudes, historique, niveau, équipement, succès. C’est irréversible. Pense à <a href="/export" download>exporter tes données</a> avant si tu veux les garder.</p>
+		<label class="field"><span>Mot de passe</span><input name="current" type="password" required autocomplete="current-password" /></label>
+		<label class="field"><span>Écris SUPPRIMER pour confirmer</span><input name="confirm" required autocomplete="off" pattern="SUPPRIMER" /></label>
+		<button class="btn danger">Supprimer mon compte pour toujours</button>
+	</form>
+</details>
+
 <form method="POST" action="/connexion?/logout">
 	<button class="btn ghost">Se déconnecter</button>
 </form>
@@ -67,6 +97,10 @@
 	.card { margin-bottom: 12px; }
 	select { width: 100%; padding: 12px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--card); color: var(--txt); }
 	.ok { color: var(--ok); font-weight: 700; }
+	.danger-zone summary { cursor: pointer; }
+	.sub { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 14px; }
+	.bad { color: var(--bad); }
+	.btn.danger { background: var(--bad); }
 	.themes { margin-top: 10px; }
 	.preview { font-size: 64px; text-align: center; margin: 6px 0; animation: bob 3s ease-in-out infinite; }
 	.lbl { margin: 10px 0 6px; font-weight: 700; }

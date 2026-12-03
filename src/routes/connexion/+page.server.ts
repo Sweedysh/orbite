@@ -1,13 +1,18 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { db } from '#lib/server/db.js';
-import { createSession, destroySession, hashPassword, registrationOpen, verifyPassword } from '#lib/server/auth.js';
+import { RESERVED_USERNAMES, createSession, destroySession, hashPassword, registrationOpen, verifyPassword } from '#lib/server/auth.js';
 import { DEFAULT_THEME } from '#lib/themes.js';
 import { RULES, blockedFor, clear, hit, waitMessage } from '#lib/server/ratelimit.js';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = ({ locals }) => {
+export const load: PageServerLoad = ({ locals, url }) => {
 	if (locals.user) redirect(303, '/');
-	return { canRegister: registrationOpen() };
+	const notice = url.searchParams.has('supprime')
+		? 'Ton compte et toutes tes données ont été supprimés définitivement. Merci d’avoir essayé Orbite 🧑‍🚀'
+		: url.searchParams.has('desactive')
+			? 'Ton compte est désactivé. Reconnecte-toi quand tu veux pour le réactiver.'
+			: null;
+	return { canRegister: registrationOpen(), notice };
 };
 
 const validTz = (tz: string) => {
@@ -43,7 +48,7 @@ export const actions: Actions = {
 		const wait = Math.max(blockedFor(userKey), blockedFor(ipKey));
 		if (wait) return fail(429, { mode: 'login', username, error: waitMessage(wait) });
 
-		const u = db.prepare('SELECT id, pass_hash FROM users WHERE username = ?').get(username) as { id: number; pass_hash: string } | undefined;
+		const u = db.prepare('SELECT id, pass_hash, disabled FROM users WHERE username = ?').get(username) as { id: number; pass_hash: string; disabled: number } | undefined;
 		const ok = verifyPassword(password, u?.pass_hash ?? DUMMY_HASH) && !!u;
 		if (!ok) {
 			hit(userKey, RULES.loginUser);
@@ -53,6 +58,11 @@ export const actions: Actions = {
 		}
 		clear(userKey);
 		createSession(u!.id, cookies, url.protocol === 'https:');
+		// Se reconnecter réactive un compte désactivé.
+		if (u!.disabled) {
+			db.prepare('UPDATE users SET disabled = 0 WHERE id = ?').run(u!.id);
+			redirect(303, '/?bon-retour');
+		}
 		redirect(303, '/');
 	},
 	register: async ({ request, cookies, url, getClientAddress }) => {
@@ -67,7 +77,7 @@ export const actions: Actions = {
 		if (!/^[\p{L}\p{N}_.-]{3,30}$/u.test(username)) return fail(400, { mode: 'register', username, error: 'Nom d’utilisateur : 3 à 30 lettres ou chiffres.' });
 		if (password.length < 8) return fail(400, { mode: 'register', username, error: 'Mot de passe : au moins 8 caractères.' });
 		if (password.length > 200) return fail(400, { mode: 'register', username, error: 'Mot de passe : 200 caractères maximum.' });
-		if (db.prepare('SELECT 1 FROM users WHERE username = ?').get(username)) return fail(400, { mode: 'register', username, error: 'Ce nom d’utilisateur est déjà pris.' });
+		if (RESERVED_USERNAMES.includes(username.toLowerCase()) || db.prepare('SELECT 1 FROM users WHERE username = ?').get(username)) return fail(400, { mode: 'register', username, error: 'Ce nom d’utilisateur est déjà pris.' });
 		const r = db.prepare('INSERT INTO users (username, pass_hash, display_name, tz, theme) VALUES (?, ?, ?, ?, ?)')
 			.run(username, hashPassword(password), name.slice(0, 40), validTz(String(f.get('tz') ?? '')), DEFAULT_THEME);
 		hit(ipKey, RULES.registerIp);

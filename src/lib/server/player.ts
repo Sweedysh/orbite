@@ -324,7 +324,8 @@ export function exportData(userId: number) {
 
 // ---------- Outils de test (actifs seulement si DEV_TOOLS=true) ----------
 
-export const devToolsEnabled = () => process.env.DEV_TOOLS === 'true';
+/** Outils de test : sur le serveur de test (DEV_TOOLS=true) ou pour le compte « debug » (n'agissent que sur ce compte). */
+export const devToolsEnabled = (user: { role: string }) => process.env.DEV_TOOLS === 'true' || user.role === 'debug';
 
 /** Efface les coches et la capsule du jour (l'XP et l'équipement gagnés restent). */
 export function devResetDay(userId: number, tz: string) {

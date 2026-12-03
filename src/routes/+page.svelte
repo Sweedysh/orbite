@@ -129,6 +129,10 @@
 	</a>
 </header>
 
+{#if page.url.searchParams.has('bon-retour')}
+	<div class="card intro"><b>Content de te revoir 🧑‍🚀</b><p class="small mut">Ton compte est réactivé. Ton astronaute t’attendait.</p></div>
+{/if}
+
 {#if page.url.searchParams.has('bienvenue')}
 	<div class="card intro">
 		<b>Comment ça marche 🧑‍🚀</b>
@@ -194,8 +198,8 @@
 {/each}
 
 <div class="row between section-title">
-	<h2>À faire aujourd’hui</h2>
-	<span class="mut small">{scheduled.filter((h) => h.doneToday).length} / {scheduled.length}</span>
+	<h2>À faire aujourd’hui <span class="mut small">{scheduled.filter((h) => h.doneToday).length} / {scheduled.length}</span></h2>
+	<a class="chip add" href="/ajouter">＋ Ajouter</a>
 </div>
 
 {#each scheduled as h, i (h.id)}
@@ -365,6 +369,7 @@
 	.actions form { display: contents; }
 
 	.section-title { margin: 18px 0 10px; }
+	.section-title .chip.add { margin: 0; text-decoration: none; padding: 7px 13px; font-weight: 800; color: var(--acc); border-color: color-mix(in srgb, var(--acc) 50%, var(--line)); }
 	.habit { display: flex; align-items: center; gap: 12px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 12px; margin-bottom: 10px; transition: opacity 0.3s; }
 	.habit.done { opacity: 0.7; }
 	.habit.muted { opacity: 0.55; }

@@ -15,6 +15,8 @@
 	<p class="mut">Tes habitudes font avancer ton astronaute.</p>
 </div>
 
+{#if data.notice}<p class="card notice" role="status">{data.notice}</p>{/if}
+
 {#if data.canRegister}
 	<div class="tabs" role="tablist">
 		<button role="tab" aria-selected={mode === 'login'} class:on={mode === 'login'} onclick={() => (mode = 'login')}>Se connecter</button>
@@ -44,6 +46,7 @@
 	.logo { font-size: 64px; display: inline-block; animation: drift-astro 5s ease-in-out infinite; }
 	@keyframes drift-astro { 0%, 100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-10px) rotate(6deg); } }
 	h1 { font-size: 34px; margin-top: 6px; }
+	.notice { margin-bottom: 14px; border-color: var(--ok); }
 	.tabs { display: flex; gap: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 5px; margin-bottom: 14px; }
 	.tabs button { flex: 1; border: 0; background: none; padding: 10px; border-radius: 999px; color: var(--mut); font-weight: 700; }
 	.tabs button.on { background: var(--acc); color: var(--acc-txt); }
