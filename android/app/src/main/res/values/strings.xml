@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Orbite</string>
+    <string name="title_activity_main">Orbite</string>
+    <string name="package_name">codes.arsenic.orbite</string>
+    <string name="custom_url_scheme">codes.arsenic.orbite</string>
+</resources>

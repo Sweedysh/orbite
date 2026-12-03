@@ -25,3 +25,6 @@ vite.config.ts.timestamp-*
 
 # Données locales
 data
+
+# App Android compilée
+dist

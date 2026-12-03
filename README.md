@@ -81,6 +81,16 @@ Orbite est fait pour que tu passes **moins** de temps sur ton téléphone :
 - une seule capsule par jour ;
 - l'équipement s'équipe tout seul : pas d'inventaire à gérer.
 
+## App Android
+
+L'app Android (dossier `android/`, faite avec [Capacitor](https://capacitorjs.com)) ouvre le site de production dans une vraie app : icône, écran de démarrage, plein écran, page « hors ligne ».
+
+```bash
+# Prérequis : JDK 21, Android SDK (API 37), et une clé de signature dans android/keystore.properties
+ORBITE_APP_URL=https://ton-domaine.com ./scripts/build-android.sh   # → dist/orbite-X.Y.Z.apk et .aab
+node scripts/app-assets.mjs && npx capacitor-assets generate --android   # régénérer icônes et écran de démarrage
+```
+
 ## Licence
 
 [AGPL-3.0](LICENSE). Libre et gratuit pour toujours. Si quelqu'un en fait un service en ligne modifié, il doit partager son code.

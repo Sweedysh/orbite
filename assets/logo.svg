@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <radialGradient id="sky" cx="50%" cy="38%" r="75%">
+      <stop offset="0" stop-color="#1b2f8a"/>
+      <stop offset="0.55" stop-color="#0f1a4f"/>
+      <stop offset="1" stop-color="#070d28"/>
+    </radialGradient>
+    <radialGradient id="planet" cx="36%" cy="32%" r="75%">
+      <stop offset="0" stop-color="#8fa6ff"/>
+      <stop offset="0.45" stop-color="#3358f0"/>
+      <stop offset="1" stop-color="#152a8c"/>
+    </radialGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f5b83d" stop-opacity="0.2"/>
+      <stop offset="0.5" stop-color="#ffe39a"/>
+      <stop offset="1" stop-color="#f5b83d" stop-opacity="0.35"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#5f7dff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#5f7dff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#sky)"/>
+  <!-- étoiles -->
+  <g fill="#ffffff">
+    <circle cx="170" cy="210" r="7" opacity="0.9"/><circle cx="830" cy="170" r="5" opacity="0.8"/>
+    <circle cx="880" cy="760" r="6" opacity="0.7"/><circle cx="140" cy="820" r="4" opacity="0.6"/>
+    <circle cx="300" cy="120" r="3.5" opacity="0.6"/><circle cx="740" cy="880" r="3.5" opacity="0.6"/>
+  </g>
+  <path d="M820 300 l10 26 26 10 -26 10 -10 26 -10 -26 -26 -10 26 -10z" fill="#ffe39a"/>
+  <circle cx="512" cy="512" r="330" fill="url(#glow)"/>
+  <!-- anneau, partie arrière (passe derrière la planète) -->
+  <g transform="rotate(-22 512 530)">
+    <ellipse cx="512" cy="530" rx="360" ry="110" fill="none" stroke="#c9953a" stroke-opacity="0.75" stroke-width="34"/>
+  </g>
+  <!-- planète -->
+  <circle cx="512" cy="512" r="215" fill="url(#planet)"/>
+  <path d="M340 470 q170 -60 345 10" stroke="#ffffff" stroke-opacity="0.14" stroke-width="26" fill="none" stroke-linecap="round"/>
+  <path d="M330 560 q180 -40 360 25" stroke="#0a1230" stroke-opacity="0.18" stroke-width="22" fill="none" stroke-linecap="round"/>
+  <!-- anneau, partie avant : seulement la moitié basse de l'ellipse, dessinée par-dessus la planète -->
+  <g transform="rotate(-22 512 530)">
+    <clipPath id="front"><rect x="0" y="530" width="1024" height="500"/></clipPath>
+    <ellipse cx="512" cy="530" rx="360" ry="110" fill="none" stroke="#f5b83d" stroke-width="34" clip-path="url(#front)"/>
+  </g>
+  <!-- satellite en orbite -->
+  <circle cx="846" cy="395" r="52" fill="#ffe39a" opacity="0.18"/>
+  <circle cx="846" cy="395" r="30" fill="#ffe39a"/>
+</svg>

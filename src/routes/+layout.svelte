@@ -46,8 +46,9 @@
 {/if}
 
 <style>
-	main { max-width: 560px; margin: 0 auto; padding: 20px 16px 32px; }
-	main.with-nav { padding-bottom: 100px; }
+	/* Marges de sécurité : encoche et barre d'état dans l'app Android (plein écran). */
+	main { max-width: 560px; margin: 0 auto; padding: calc(20px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 32px calc(16px + env(safe-area-inset-left)); }
+	main.with-nav { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
 	nav {
 		position: fixed; bottom: 0; left: 0; right: 0;
 		display: flex; justify-content: space-around;
