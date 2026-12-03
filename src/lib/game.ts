@@ -168,3 +168,75 @@ export function bestStreak(done: Set<string>, days: string, from: string, to: st
 	}
 	return best;
 }
+
+// ---------- Attaque déclenchée par le joueur ----------
+
+/** Nombre maximal de charges ⚡ en réserve. */
+export const MAX_CHARGES = 30;
+
+/**
+ * Prépare une rafale : une frappe par charge. Chaque frappe successive gagne +10 % (combo, max +50 %),
+ * et la dernière d'une rafale d'au moins 3 charges est un coup final ×1,5.
+ */
+export function planAttack(sector: number, damageDone: number, power: number, charges: number) {
+	let s = sector;
+	let dmg = damageDone;
+	let stardust = 0;
+	const hits: {
+		sector: number; damage: number; combo: number; final: boolean;
+		cleared: number[]; after: { sector: number; damage: number; hp: number };
+	}[] = [];
+	for (let i = 0; i < charges; i++) {
+		const final = i === charges - 1 && charges >= 3;
+		const d = Math.round(power * (1 + 0.1 * Math.min(i, 5)) * (final ? 1.5 : 1));
+		const r = runMission(s, dmg, d);
+		hits.push({ sector: s, damage: d, combo: i + 1, final, cleared: r.cleared, after: { sector: r.sector, damage: r.damage, hp: alienHp(r.sector) } });
+		s = r.sector;
+		dmg = r.damage;
+		stardust += r.stardust;
+	}
+	return { hits, sector: s, damage: dmg, stardust, cleared: hits.flatMap((h) => h.cleared) };
+}
+
+// ---------- Paliers de séries ----------
+
+export const MILESTONES = [
+	{ days: 7, rarity: 'rare', stardust: 50, label: '1 semaine' },
+	{ days: 30, rarity: 'epique', stardust: 150, label: '1 mois' },
+	{ days: 100, rarity: 'legendaire', stardust: 300, label: '100 jours' },
+	{ days: 365, rarity: 'legendaire', stardust: 1000, label: '1 an' }
+] as const satisfies readonly { days: number; rarity: Rarity; stardust: number; label: string }[];
+
+export const milestoneFor = (streak: number) => MILESTONES.find((m) => m.days === streak) ?? null;
+
+/** Objet de rareté imposée (récompenses de paliers et de boss). */
+export function rollItemOf(rarity: Rarity, level: number, rnd: () => number = Math.random) {
+	const slot = SLOTS[Math.floor(rnd() * SLOTS.length)];
+	const info = SLOT_INFO[slot];
+	const base = info.names[Math.floor(rnd() * info.names.length)];
+	const adj = RARITY_INFO[rarity].adj;
+	const power = Math.max(1, Math.round((4 + 1.5 * level) * RARITY_INFO[rarity].mult * (0.85 + rnd() * 0.3)));
+	return { slot, rarity, power, name: adj ? `${base} ${adj}` : base };
+}
+
+// ---------- Boss de la semaine ----------
+
+const WEEKLY_BOSSES = [
+	{ icon: '🐲', name: 'Dragon de Saturne' },
+	{ icon: '🦑', name: 'Kraken stellaire' },
+	{ icon: '🤖', name: 'Mécha-Titan' },
+	{ icon: '👁️', name: 'Œil du Vide' },
+	{ icon: '🦂', name: 'Scorpion d’Andromède' },
+	{ icon: '🐙', name: 'Pieuvre de la nébuleuse' }
+];
+
+/** Lundi de la semaine (AAAA-MM-JJ). */
+export const mondayOf = (date: string) => addDays(date, -((new Date(date + 'T12:00:00Z').getUTCDay() + 6) % 7));
+
+export function weeklyBoss(monday: string) {
+	const weekNo = Math.floor(new Date(monday + 'T12:00:00Z').getTime() / (7 * 86400000));
+	return WEEKLY_BOSSES[((weekNo % WEEKLY_BOSSES.length) + WEEKLY_BOSSES.length) % WEEKLY_BOSSES.length];
+}
+
+/** Le boss tombe quand 80 % des habitudes prévues de la semaine sont réussies. */
+export const bossTarget = (scheduled: number) => Math.max(1, Math.ceil(scheduled * 0.8));

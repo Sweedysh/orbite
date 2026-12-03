@@ -1,5 +1,5 @@
 import { fail, redirect } from '@sveltejs/kit';
-import { check, dashboard, devGrantXp, devResetAchievements, devResetAll, devResetDay, devToolsEnabled, openCapsule, relapse } from '#lib/server/player.js';
+import { addTask, attack, check, claimBoss, completeTask, deleteTask, dashboard, devGrantXp, devResetAchievements, devResetAll, devResetDay, devStreak, devToolsEnabled, devWinWeek, openCapsule, relapse } from '#lib/server/player.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = ({ locals }) => ({
@@ -40,9 +40,39 @@ export const actions: Actions = {
 		if (habits) redirect(303, '/bienvenue');
 		return { kind: 'dev' as const, message: 'Progression remise à zéro 💥' };
 	},
+	devStreak: ({ locals }) => {
+		if (!devToolsEnabled(locals.user!)) return fail(403);
+		devStreak(locals.user!.id, locals.user!.tz);
+		return { kind: 'dev' as const, message: 'Série de 6 jours ajoutée 🔥 Coche une habitude pour le palier!' };
+	},
+	devWinWeek: ({ locals }) => {
+		if (!devToolsEnabled(locals.user!)) return fail(403);
+		devWinWeek(locals.user!.id, locals.user!.tz);
+		return { kind: 'dev' as const, message: 'Semaine remplie 🐲 Coche aujourd’hui pour finir le boss!' };
+	},
 	devXp: ({ locals }) => {
 		if (!devToolsEnabled(locals.user!)) return fail(403);
 		return { kind: 'check' as const, reward: devGrantXp(locals.user!.id, 100) };
+	},
+	attack: ({ locals }) => {
+		const r = attack(locals.user!.id);
+		return r ? { kind: 'attack' as const, attack: r } : fail(400);
+	},
+	bossClaim: ({ locals }) => {
+		const r = claimBoss(locals.user!.id, locals.user!.tz);
+		return r ? { kind: 'boss' as const, boss: r } : fail(400);
+	},
+	taskAdd: async ({ request, locals }) => {
+		const err = addTask(locals.user!.id, String((await request.formData()).get('title') ?? ''));
+		return err ? fail(400, { kind: 'taskError' as const, error: err }) : { kind: 'none' as const };
+	},
+	taskDone: async ({ request, locals }) => {
+		const r = completeTask(locals.user!.id, locals.user!.tz, await habitId(request));
+		return r ? { kind: 'check' as const, reward: r } : fail(404);
+	},
+	taskDelete: async ({ request, locals }) => {
+		deleteTask(locals.user!.id, await habitId(request));
+		return { kind: 'none' as const };
 	},
 	capsule: async ({ locals }) => {
 		const r = openCapsule(locals.user!.id, locals.user!.tz);

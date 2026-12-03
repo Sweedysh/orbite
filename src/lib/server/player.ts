@@ -15,7 +15,11 @@ export const ACHIEVEMENTS: Record<string, { icon: string; label: string; hint: s
 	legendary: { icon: '👑', label: 'Légendaire', hint: 'Trouver un objet légendaire' },
 	quit_7: { icon: '🛡️', label: '7 jours sans', hint: '7 journées sans une mauvaise habitude' },
 	saved_50: { icon: '💰', label: '50 $ économisés', hint: 'Économiser 50 $' },
-	capsules_10: { icon: '🎁', label: 'Collectionneur', hint: 'Ouvrir 10 capsules' }
+	capsules_10: { icon: '🎁', label: 'Collectionneur', hint: 'Ouvrir 10 capsules' },
+	streak_365: { icon: '🏆', label: 'Une année entière', hint: '365 jours d’affilée' },
+	combo_5: { icon: '💥', label: 'Rafale', hint: 'Attaquer avec 5 charges d’un coup' },
+	weekly_boss: { icon: '🐲', label: 'Chasseur de boss', hint: 'Vaincre un boss de la semaine' },
+	task_10: { icon: '✅', label: 'Efficace', hint: 'Terminer 10 tâches' }
 };
 
 /** Date du jour (AAAA-MM-JJ) dans le fuseau de l'utilisateur. */
@@ -25,10 +29,10 @@ type HabitRow = {
 	id: number; name: string; icon: string; kind: 'build' | 'quit'; target: number; unit: string | null;
 	days: string; cost_per_day: number; reasons: string; quit_since: string | null; created_day: string;
 };
-type UserRow = { id: number; xp: number; stardust: number; sector: number; sector_dmg: number; tz: string };
+type UserRow = { id: number; xp: number; stardust: number; sector: number; sector_dmg: number; charges: number; tz: string };
 type ItemRow = { id: number; slot: G.Slot; name: string; rarity: G.Rarity; power: number; level: number; equipped: number };
 
-const getUser = (id: number) => db.prepare('SELECT id, xp, stardust, sector, sector_dmg, tz FROM users WHERE id = ?').get(id) as UserRow;
+const getUser = (id: number) => db.prepare('SELECT id, xp, stardust, sector, sector_dmg, charges, tz FROM users WHERE id = ?').get(id) as UserRow;
 const activeHabits = (userId: number) =>
 	db.prepare('SELECT * FROM habits WHERE user_id = ? AND archived = 0 ORDER BY kind DESC, id').all(userId) as HabitRow[];
 const doneDays = (habitId: number, target: number) =>
@@ -118,6 +122,9 @@ export function dashboard(userId: number, tz: string) {
 		stardust: u.stardust, power,
 		expedition: { sector: u.sector, damage: u.sector_dmg, hp: G.alienHp(u.sector), boss: G.isBoss(u.sector), ...alien },
 		capsule: capsuleState(userId, today),
+		charges: u.charges,
+		boss: bossState(userId, today),
+		tasks: listTasks(userId, today),
 		habits
 	};
 }
@@ -144,9 +151,13 @@ export function check(userId: number, tz: string, habitId: number, delta: 1 | -1
 		).run(h.id, today, count);
 
 		const u = getUser(userId);
-		// Retrait le jour même : on reprend l'XP (pas les dégâts déjà faits, pour rester simple).
-		if (delta < 0 && before >= h.target && row?.xp) {
-			db.prepare('UPDATE users SET xp = MAX(0, xp - ?) WHERE id = ?').run(row.xp, userId);
+		// Retrait le jour même : on reprend l'XP et la charge si elle n'a pas encore servi.
+		if (delta < 0 && before >= h.target) {
+			if (row?.xp) db.prepare('UPDATE users SET xp = MAX(0, xp - ?) WHERE id = ?').run(row.xp, userId);
+			if (row?.rewarded && u.charges > 0) {
+				db.prepare('UPDATE users SET charges = charges - 1 WHERE id = ?').run(userId);
+				db.prepare('UPDATE checks SET rewarded = 0 WHERE habit_id = ? AND day = ?').run(h.id, today);
+			}
 			db.prepare('UPDATE checks SET xp = 0 WHERE habit_id = ? AND day = ?').run(h.id, today);
 			return { reward: null };
 		}
@@ -158,25 +169,29 @@ export function check(userId: number, tz: string, habitId: number, delta: 1 | -1
 		const levelAfter = G.levelFromXp(u.xp + xp).level;
 		db.prepare('UPDATE checks SET xp = ? WHERE habit_id = ? AND day = ?').run(xp, h.id, today);
 
-		// La mission (dégâts sur l'alien) n'est donnée qu'une fois par habitude et par jour.
-		let mission: ReturnType<typeof G.runMission> | null = null;
+		// Une charge ⚡ par habitude et par jour : c'est le joueur qui décide quand attaquer.
+		let charge = false;
 		if (!row?.rewarded) {
-			const power = G.heroPower(levelAfter, equippedItems(userId));
-			mission = G.runMission(u.sector, u.sector_dmg, power);
-			db.prepare('UPDATE users SET sector = ?, sector_dmg = ?, stardust = stardust + ? WHERE id = ?')
-				.run(mission.sector, mission.damage, mission.stardust, userId);
+			charge = u.charges < G.MAX_CHARGES;
+			if (charge) db.prepare('UPDATE users SET charges = charges + 1 WHERE id = ?').run(userId);
 			db.prepare('UPDATE checks SET rewarded = 1 WHERE habit_id = ? AND day = ?').run(h.id, today);
 		}
 		db.prepare('UPDATE users SET xp = xp + ? WHERE id = ?').run(xp, userId);
+
+		// Palier de série (7, 30, 100, 365 jours) : objet de rareté garantie, une seule fois par habitude.
+		const m = G.milestoneFor(streak);
+		let milestone: ReturnType<typeof grantItem> & { days: number; label: string; habit: string } | null = null;
+		if (m && Number(db.prepare('INSERT OR IGNORE INTO streak_rewards (habit_id, days) VALUES (?, ?)').run(h.id, m.days).changes) > 0) {
+			milestone = { ...grantItem(userId, G.rollItemOf(m.rarity, levelAfter), m.stardust), days: m.days, label: m.label, habit: h.name };
+		}
 
 		const codes = ['first_check'];
 		if (streak >= 7) codes.push('streak_7');
 		if (streak >= 30) codes.push('streak_30');
 		if (streak >= 100) codes.push('streak_100');
+		if (streak >= 365) codes.push('streak_365');
 		if (levelAfter >= 5) codes.push('level_5');
 		if (levelAfter >= 10) codes.push('level_10');
-		if (mission?.cleared.some(G.isBoss)) codes.push('boss_1');
-		if ((mission?.sector ?? 0) >= 50) codes.push('sector_50');
 		const day = dayCompletion(userId, today);
 		if (day.total > 0 && day.done === day.total) codes.push('perfect_day');
 		if (h.kind === 'quit') {
@@ -187,7 +202,7 @@ export function check(userId: number, tz: string, habitId: number, delta: 1 | -1
 
 		return {
 			reward: {
-				xp, streak, mission,
+				xp, streak, charge, milestone, charges: getUser(userId).charges,
 				levelUp: levelAfter > levelBefore ? { level: levelAfter, title: G.titleFor(levelAfter) } : null,
 				perfect: day.total > 0 && day.done === day.total,
 				achievements: unlock(userId, codes)
@@ -201,27 +216,30 @@ export function relapse(userId: number, habitId: number) {
 	db.prepare('INSERT INTO relapses (habit_id) SELECT id FROM habits WHERE id = ? AND user_id = ?').run(habitId, userId);
 }
 
+/** Donne un objet (équipé automatiquement s'il est meilleur) et de la poussière d'étoile. */
+function grantItem(userId: number, roll: { slot: G.Slot; rarity: G.Rarity; power: number; name: string }, dust: number) {
+	const current = db.prepare('SELECT * FROM items WHERE user_id = ? AND slot = ? AND equipped = 1').get(userId, roll.slot) as ItemRow | undefined;
+	const better = !current || roll.power > G.itemPower(current);
+	if (better && current) db.prepare('UPDATE items SET equipped = 0 WHERE id = ?').run(current.id);
+	const r = db.prepare('INSERT INTO items (user_id, slot, name, rarity, power, equipped) VALUES (?, ?, ?, ?, ?, ?)')
+		.run(userId, roll.slot, roll.name, roll.rarity, roll.power, better ? 1 : 0);
+	db.prepare('UPDATE users SET stardust = stardust + ? WHERE id = ?').run(dust, userId);
+	if (roll.rarity === 'legendaire') unlock(userId, ['legendary']);
+	return { item: { ...roll, equipped: better }, itemId: Number(r.lastInsertRowid), replaced: better ? current?.name ?? null : null, stardust: dust };
+}
+
 export function openCapsule(userId: number, tz: string) {
 	return tx(() => {
 		const today = todayIn(tz);
 		const { claimable } = capsuleState(userId, today);
 		if (!claimable) return null;
 		const lvl = G.levelFromXp(getUser(userId).xp).level;
-		const roll = G.rollItem(claimable.tier, lvl);
-		const current = db.prepare('SELECT * FROM items WHERE user_id = ? AND slot = ? AND equipped = 1').get(userId, roll.slot) as ItemRow | undefined;
-		// On équipe automatiquement si c'est mieux : moins de temps passé à gérer l'inventaire.
-		const better = !current || roll.power > G.itemPower(current);
-		if (better && current) db.prepare('UPDATE items SET equipped = 0 WHERE id = ?').run(current.id);
-		const r = db.prepare('INSERT INTO items (user_id, slot, name, rarity, power, equipped) VALUES (?, ?, ?, ?, ?, ?)')
-			.run(userId, roll.slot, roll.name, roll.rarity, roll.power, better ? 1 : 0);
-		const dust = G.TIER_INFO[claimable.tier].stardust;
-		db.prepare('UPDATE users SET stardust = stardust + ? WHERE id = ?').run(dust, userId);
-		db.prepare('INSERT INTO capsules (user_id, day, tier, item_id) VALUES (?, ?, ?, ?)').run(userId, claimable.day, claimable.tier, Number(r.lastInsertRowid));
+		const g = grantItem(userId, G.rollItem(claimable.tier, lvl), G.TIER_INFO[claimable.tier].stardust);
+		db.prepare('INSERT INTO capsules (user_id, day, tier, item_id) VALUES (?, ?, ?, ?)').run(userId, claimable.day, claimable.tier, g.itemId);
 		const codes: string[] = [];
-		if (roll.rarity === 'legendaire') codes.push('legendary');
 		const { n } = db.prepare('SELECT COUNT(*) n FROM capsules WHERE user_id = ?').get(userId) as { n: number };
 		if (n >= 10) codes.push('capsules_10');
-		return { tier: claimable.tier, item: { ...roll, equipped: better }, replaced: better ? current?.name ?? null : null, stardust: dust, achievements: unlock(userId, codes) };
+		return { tier: claimable.tier, item: g.item, replaced: g.replaced, stardust: g.stardust, achievements: unlock(userId, codes) };
 	});
 }
 
@@ -318,7 +336,10 @@ export function exportData(userId: number) {
 		relapses: q('SELECT r.* FROM relapses r JOIN habits h ON h.id = r.habit_id WHERE h.user_id = ?'),
 		items: q('SELECT * FROM items WHERE user_id = ?'),
 		capsules: q('SELECT * FROM capsules WHERE user_id = ?'),
-		achievements: q('SELECT * FROM achievements WHERE user_id = ?')
+		achievements: q('SELECT * FROM achievements WHERE user_id = ?'),
+		tasks: q('SELECT * FROM tasks WHERE user_id = ?'),
+		weeklyBoss: q('SELECT * FROM weekly_boss WHERE user_id = ?'),
+		streakRewards: q('SELECT r.* FROM streak_rewards r JOIN habits h ON h.id = r.habit_id WHERE h.user_id = ?')
 	};
 }
 
@@ -333,6 +354,8 @@ export function devResetDay(userId: number, tz: string) {
 	tx(() => {
 		db.prepare('DELETE FROM checks WHERE day = ? AND habit_id IN (SELECT id FROM habits WHERE user_id = ?)').run(today, userId);
 		db.prepare('DELETE FROM capsules WHERE user_id = ? AND day IN (?, ?)').run(userId, today, G.addDays(today, -1));
+		db.prepare('DELETE FROM weekly_boss WHERE user_id = ? AND week = ?').run(userId, G.mondayOf(today));
+		db.prepare('UPDATE tasks SET done_day = NULL WHERE user_id = ? AND done_day = ?').run(userId, today);
 	});
 }
 
@@ -349,7 +372,7 @@ export function devGrantXp(userId: number, amount: number) {
 		const after = G.levelFromXp(getUser(userId).xp).level;
 		const codes = [...(after >= 5 ? ['level_5'] : []), ...(after >= 10 ? ['level_10'] : [])];
 		return {
-			xp: amount, streak: 0, mission: null, perfect: false,
+			xp: amount, streak: 0, charge: false, milestone: null, charges: getUser(userId).charges, perfect: false,
 			levelUp: after > before ? { level: after, title: G.titleFor(after) } : null,
 			achievements: unlock(userId, codes)
 		};
@@ -366,10 +389,12 @@ export function devResetAll(userId: number, habits: boolean) {
 		const mine = 'SELECT id FROM habits WHERE user_id = ?';
 		db.prepare(`DELETE FROM checks WHERE habit_id IN (${mine})`).run(userId);
 		db.prepare(`DELETE FROM relapses WHERE habit_id IN (${mine})`).run(userId);
-		for (const t of ['capsules', 'achievements', 'items']) db.prepare(`DELETE FROM ${t} WHERE user_id = ?`).run(userId);
-		db.prepare('UPDATE users SET xp = 0, stardust = 0, sector = 1, sector_dmg = 0 WHERE id = ?').run(userId);
+		db.prepare(`DELETE FROM streak_rewards WHERE habit_id IN (${mine})`).run(userId);
+		for (const t of ['capsules', 'achievements', 'items', 'weekly_boss']) db.prepare(`DELETE FROM ${t} WHERE user_id = ?`).run(userId);
+		db.prepare('UPDATE users SET xp = 0, stardust = 0, sector = 1, sector_dmg = 0, charges = 0 WHERE id = ?').run(userId);
 		if (habits) {
 			db.prepare('DELETE FROM habits WHERE user_id = ?').run(userId);
+			db.prepare('DELETE FROM tasks WHERE user_id = ?').run(userId);
 			db.prepare('UPDATE users SET onboarded = 0 WHERE id = ?').run(userId);
 		} else {
 			db.prepare(`UPDATE habits SET quit_since = ? WHERE user_id = ? AND kind = 'quit'`).run(new Date().toISOString(), userId);
@@ -379,3 +404,129 @@ export function devResetAll(userId: number, habits: boolean) {
 	});
 }
 const getTz = (userId: number) => (db.prepare('SELECT tz FROM users WHERE id = ?').get(userId) as { tz: string }).tz;
+
+// ---------- Attaque déclenchée par le joueur ----------
+
+export function attack(userId: number) {
+	return tx(() => {
+		const u = getUser(userId);
+		if (u.charges <= 0) return null;
+		const lvl = G.levelFromXp(u.xp).level;
+		const plan = G.planAttack(u.sector, u.sector_dmg, G.heroPower(lvl, equippedItems(userId)), u.charges);
+		db.prepare('UPDATE users SET sector = ?, sector_dmg = ?, stardust = stardust + ?, charges = 0 WHERE id = ?')
+			.run(plan.sector, plan.damage, plan.stardust, userId);
+		const codes: string[] = [];
+		if (plan.cleared.some(G.isBoss)) codes.push('boss_1');
+		if (plan.sector >= 50) codes.push('sector_50');
+		if (u.charges >= 5) codes.push('combo_5');
+		return { ...plan, startHp: G.alienHp(u.sector), startDamage: u.sector_dmg, achievements: unlock(userId, codes) };
+	});
+}
+
+// ---------- Boss de la semaine ----------
+
+function bossState(userId: number, today: string) {
+	const monday = G.mondayOf(today);
+	const sunday = G.addDays(monday, 6);
+	let scheduled = 0;
+	let hits = 0;
+	for (const h of activeHabits(userId)) {
+		const done = doneDays(h.id, h.target);
+		for (let d = monday; d <= sunday; d = G.addDays(d, 1)) {
+			if (d < h.created_day || !G.isScheduled(h.days, d)) continue;
+			scheduled++;
+			if (done.has(d)) hits++;
+		}
+	}
+	const target = G.bossTarget(scheduled);
+	const claimed = !!db.prepare('SELECT 1 FROM weekly_boss WHERE user_id = ? AND week = ?').get(userId, monday);
+	const daysLeft = Math.round((new Date(sunday + 'T12:00:00Z').getTime() - new Date(today + 'T12:00:00Z').getTime()) / 86400000);
+	return { ...G.weeklyBoss(monday), week: monday, hits: Math.min(hits, target), target, defeated: hits >= target, claimed, daysLeft };
+}
+
+export function claimBoss(userId: number, tz: string) {
+	return tx(() => {
+		const b = bossState(userId, todayIn(tz));
+		if (!b.defeated || b.claimed) return null;
+		db.prepare('INSERT INTO weekly_boss (user_id, week) VALUES (?, ?)').run(userId, b.week);
+		const lvl = G.levelFromXp(getUser(userId).xp).level;
+		const g = grantItem(userId, G.rollItemOf(Math.random() < 0.25 ? 'legendaire' : 'epique', lvl), 100);
+		return { ...g, boss: b.name, icon: b.icon, achievements: unlock(userId, ['weekly_boss']) };
+	});
+}
+
+// ---------- Tâches ponctuelles ----------
+
+export const TASK_XP = 15;
+const MAX_OPEN_TASKS = 30;
+
+function listTasks(userId: number, today: string) {
+	// Tâches ouvertes + celles terminées aujourd'hui (pour voir ce qu'on a accompli).
+	return db.prepare(
+		`SELECT id, title, done_day FROM tasks WHERE user_id = ? AND (done_day IS NULL OR done_day = ?) ORDER BY done_day IS NOT NULL, id`
+	).all(userId, today) as { id: number; title: string; done_day: string | null }[];
+}
+
+export function addTask(userId: number, title: string) {
+	const t = title.trim().slice(0, 120);
+	if (!t) return 'Écris la tâche à faire.';
+	const { n } = db.prepare('SELECT COUNT(*) n FROM tasks WHERE user_id = ? AND done_day IS NULL').get(userId) as { n: number };
+	if (n >= MAX_OPEN_TASKS) return `Maximum ${MAX_OPEN_TASKS} tâches en cours.`;
+	db.prepare('INSERT INTO tasks (user_id, title) VALUES (?, ?)').run(userId, t);
+	return null;
+}
+
+export function completeTask(userId: number, tz: string, taskId: number) {
+	return tx(() => {
+		const today = todayIn(tz);
+		const r = db.prepare('UPDATE tasks SET done_day = ? WHERE id = ? AND user_id = ? AND done_day IS NULL').run(today, taskId, userId);
+		if (!r.changes) return null;
+		const u = getUser(userId);
+		const before = G.levelFromXp(u.xp).level;
+		const after = G.levelFromXp(u.xp + TASK_XP).level;
+		const charge = u.charges < G.MAX_CHARGES;
+		db.prepare('UPDATE users SET xp = xp + ?, charges = charges + ? WHERE id = ?').run(TASK_XP, charge ? 1 : 0, userId);
+		const { n } = db.prepare('SELECT COUNT(*) n FROM tasks WHERE user_id = ? AND done_day IS NOT NULL').get(userId) as { n: number };
+		const codes = ['first_check', ...(n >= 10 ? ['task_10'] : []), ...(after >= 5 ? ['level_5'] : []), ...(after >= 10 ? ['level_10'] : [])];
+		return {
+			xp: TASK_XP, streak: 0, charge, milestone: null, charges: getUser(userId).charges, perfect: false,
+			levelUp: after > before ? { level: after, title: G.titleFor(after) } : null,
+			achievements: unlock(userId, codes)
+		};
+	});
+}
+
+export function deleteTask(userId: number, taskId: number) {
+	db.prepare('DELETE FROM tasks WHERE id = ? AND user_id = ? AND done_day IS NULL').run(taskId, userId);
+}
+
+/** Test : coche les 6 jours précédents de chaque habitude (la coche d'aujourd'hui donnera le palier de 7 jours). */
+export function devStreak(userId: number, tz: string) {
+	const today = todayIn(tz);
+	tx(() => {
+		for (const h of activeHabits(userId)) {
+			db.prepare('UPDATE habits SET created_day = MIN(created_day, ?) WHERE id = ?').run(G.addDays(today, -6), h.id);
+			for (let i = 1; i <= 6; i++) {
+				db.prepare(`INSERT INTO checks (habit_id, day, count, rewarded) VALUES (?, ?, ?, 1)
+					ON CONFLICT (habit_id, day) DO UPDATE SET count = excluded.count`).run(h.id, G.addDays(today, -i), h.target);
+			}
+			db.prepare('DELETE FROM streak_rewards WHERE habit_id = ?').run(h.id);
+		}
+	});
+}
+
+/** Test : réussit toutes les habitudes prévues de la semaine (le boss est vaincu). */
+export function devWinWeek(userId: number, tz: string) {
+	const today = todayIn(tz);
+	const monday = G.mondayOf(today);
+	tx(() => {
+		for (const h of activeHabits(userId)) {
+			for (let d = monday; d <= G.addDays(monday, 6); d = G.addDays(d, 1)) {
+				if (d < h.created_day || d === today || !G.isScheduled(h.days, d)) continue;
+				db.prepare(`INSERT INTO checks (habit_id, day, count, rewarded) VALUES (?, ?, ?, 1)
+					ON CONFLICT (habit_id, day) DO UPDATE SET count = excluded.count`).run(h.id, d, h.target);
+			}
+		}
+		db.prepare('DELETE FROM weekly_boss WHERE user_id = ? AND week = ?').run(userId, monday);
+	});
+}

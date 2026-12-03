@@ -86,7 +86,29 @@ const MIGRATIONS = [
 	`ALTER TABLE users ADD COLUMN avatar TEXT NOT NULL DEFAULT '🧑‍🚀';`,
 	// v4 : rôle (« debug » = outils de test) et compte désactivé.
 	`ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'user';
-	 ALTER TABLE users ADD COLUMN disabled INTEGER NOT NULL DEFAULT 0;`
+	 ALTER TABLE users ADD COLUMN disabled INTEGER NOT NULL DEFAULT 0;`,
+	// v5 : charges d'attaque, paliers de séries, boss de la semaine, tâches ponctuelles.
+	`ALTER TABLE users ADD COLUMN charges INTEGER NOT NULL DEFAULT 0;
+	 CREATE TABLE streak_rewards (
+		habit_id INTEGER NOT NULL REFERENCES habits(id) ON DELETE CASCADE,
+		days INTEGER NOT NULL,
+		at TEXT NOT NULL DEFAULT (datetime('now')),
+		PRIMARY KEY (habit_id, days)
+	 );
+	 CREATE TABLE weekly_boss (
+		user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+		week TEXT NOT NULL,
+		at TEXT NOT NULL DEFAULT (datetime('now')),
+		PRIMARY KEY (user_id, week)
+	 );
+	 CREATE TABLE tasks (
+		id INTEGER PRIMARY KEY,
+		user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+		title TEXT NOT NULL,
+		done_day TEXT,
+		created_at TEXT NOT NULL DEFAULT (datetime('now'))
+	 );
+	 CREATE INDEX tasks_user ON tasks (user_id, done_day);`
 ];
 
 const { user_version } = db.prepare('PRAGMA user_version').get() as { user_version: number };

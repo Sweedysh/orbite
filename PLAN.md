@@ -89,10 +89,10 @@ Si des contributeurs externes envoient du code, il faudra leur faire accepter un
 - [ ] « Mot de passe oublié » par courriel (lien à usage unique, expire en 30 min)
 
 **Jeu**
-- [ ] Attaque déclenchée par le joueur : chaque habitude = 1 charge ⚡, bouton « Attaquer » (rafale, combo, coup final)
-- [ ] Bonus de longues séries : paliers 7 / 30 / 100 / 365 jours → capsule spéciale garantie, titre, badge
-- [ ] Boss de la semaine : gros boss le lundi, vaincu en réussissant sa semaine, récompense le dimanche
-- [ ] Tâches ponctuelles (à faire une seule fois, donnent de l'XP)
+- [x] Attaque déclenchée par le joueur : chaque habitude = 1 charge ⚡, bouton « Attaquer » (rafale, combo, coup final)
+- [x] Bonus de longues séries : paliers 7 / 30 / 100 / 365 jours → capsule spéciale garantie, titre, badge
+- [x] Boss de la semaine : gros boss le lundi, vaincu en réussissant sa semaine, récompense le dimanche
+- [x] Tâches ponctuelles (à faire une seule fois, donnent de l'XP)
 
 **Apparence**
 - [ ] Nouveaux thèmes : Nébuleuse, Aurore, Supernova, Pixel rétro

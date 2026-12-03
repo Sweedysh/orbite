@@ -7,7 +7,8 @@ Chaque habitude cochée te donne de l'XP et lance une attaque contre les aliens 
 - 🎯 **Accueil à choix** : « Qu'est-ce que tu veux changer? » parmi **40 objectifs** en 5 catégories (Arrêter, Santé, Corps, Esprit, Productivité), puis quelques questions à cliquer. Pas besoin d'écrire.
 - 🌱 **Habitudes à prendre** (marcher, lire, boire de l'eau…) et 🚭 **habitudes à arrêter** (fumer, alcool, pornographie, malbouffe, boissons énergisantes, vapoteuse, jeux d'argent…) avec un chrono, l'argent économisé, un bouton « J'ai une envie » et un bouton « J'ai rechuté » sans culpabilisation.
 - 🔥 **Séries avec jour de grâce** : un oubli par semaine ne casse pas ta série.
-- 🚀 **Le jeu** : XP et niveaux, expédition de secteur en secteur, gardiens de planète, capsules bronze, argent et or, équipement qui s'équipe tout seul, poussière d'étoile pour l'améliorer, succès.
+- 🚀 **Le jeu** : chaque habitude ou tâche donne une **charge ⚡** ; c'est toi qui déclenches l'attaque (rafale, combo, coup final). Expédition de secteur en secteur, gardiens de planète, **boss de la semaine**, capsules bronze/argent/or, **paliers de séries** (7, 30, 100, 365 jours) avec objets garantis, équipement auto-équipé, poussière d'étoile, succès.
+- ✅ **Tâches ponctuelles** : les choses à faire une seule fois rapportent aussi de l'XP.
 - 👨‍👩‍👧 **Plusieurs comptes** sur un même serveur.
 - 🔒 **Tes données chez toi** : une seule base SQLite, export JSON en 1 clic, aucun pisteur.
 - 🛡️ **Sécurité** : blocage après 5 mauvais mots de passe, limite d'inscriptions, politique de sécurité du contenu (CSP) et en-têtes de sécurité.

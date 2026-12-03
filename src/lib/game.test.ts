@@ -54,3 +54,36 @@ describe('séries', () => {
 		expect(G.computeStreak(days('2026-11-27', '2026-11-25', '2026-11-23'), '1010100', '2026-11-28', '2026-11-01')).toBe(3);
 	});
 });
+
+describe('attaque', () => {
+	it('une frappe par charge, avec combo et coup final', () => {
+		const a = G.planAttack(1, 0, 10, 3);
+		expect(a.hits.map((h) => h.damage)).toEqual([10, 11, 18]); // 10, +10 %, puis ×1,2 ×1,5
+		expect(a.hits.at(-1)!.final).toBe(true);
+	});
+	it('les dégâts en trop passent aux secteurs suivants', () => {
+		const a = G.planAttack(1, 0, 100, 1);
+		expect(a.cleared.length).toBeGreaterThan(1);
+		expect(a.sector).toBe(a.hits[0].after.sector);
+	});
+	it('sans charge, rien ne se passe', () => {
+		expect(G.planAttack(5, 3, 50, 0)).toMatchObject({ hits: [], sector: 5, damage: 3, stardust: 0 });
+	});
+});
+
+describe('paliers et boss', () => {
+	it('paliers à 7, 30, 100 et 365 jours', () => {
+		expect(G.MILESTONES.map((m) => m.days)).toEqual([7, 30, 100, 365]);
+		expect(G.milestoneFor(30)?.rarity).toBe('epique');
+		expect(G.milestoneFor(8)).toBeNull();
+	});
+	it('objet de rareté imposée', () => {
+		expect(G.rollItemOf('legendaire', 3).rarity).toBe('legendaire');
+	});
+	it('boss : lundi de la semaine et objectif de 80 %', () => {
+		expect(G.mondayOf('2026-12-03')).toBe('2026-11-30');
+		expect(G.bossTarget(10)).toBe(8);
+		expect(G.bossTarget(0)).toBe(1);
+		expect(G.weeklyBoss('2026-11-30')).toEqual(G.weeklyBoss('2026-11-30'));
+	});
+});

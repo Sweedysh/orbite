@@ -22,15 +22,24 @@
 		// untrack : sinon l'effet relit actionId qu'il vient d'écrire et boucle à l'infini.
 		if (form) untrack(() => actionId++);
 		// Les succès s'affichent un par un, après les autres grandes animations.
-		const got = form?.kind === 'check' ? form.reward?.achievements : form?.kind === 'capsule' ? form.capsule.achievements : null;
+		const got =
+			form?.kind === 'check' ? form.reward?.achievements
+			: form?.kind === 'capsule' ? form.capsule.achievements
+			: form?.kind === 'attack' ? form.attack.achievements
+			: form?.kind === 'boss' ? form.boss.achievements
+			: null;
 		if (got?.length) untrack(() => (achQueue = [...achQueue, ...got]));
 	});
 	// Les grandes fenêtres (niveau, succès) attendent la fin du combat et de « Journée parfaite ».
 	let hold = $state(false);
 	$effect(() => {
-		if (form?.kind !== 'check' || !form.reward?.mission) return;
+		// Durée de la rafale : on attend qu'elle soit finie avant d'afficher les succès.
+		let ms = 0;
+		if (form?.kind === 'attack') ms = form.attack.hits.reduce((t, h) => t + (h.cleared.length ? 1300 : h.final ? 600 : 340), 700);
+		else if (form?.kind === 'check' && form.reward?.perfect) ms = 2500;
+		if (!ms) return;
 		hold = true;
-		const t = setTimeout(() => (hold = false), form.reward.perfect ? 2500 : form.reward.mission.cleared.length ? 2200 : 1100);
+		const t = setTimeout(() => (hold = false), ms);
 		return () => clearTimeout(t);
 	});
 	type Ach = { code: string; icon: string; label: string; hint: string };
@@ -53,10 +62,26 @@
 	});
 	const reward = $derived(shown?.kind === 'check' ? shown.reward : null);
 	const devMessage = $derived(shown?.kind === 'dev' ? shown.message : null);
-	const capsule = $derived(shown?.kind === 'capsule' ? shown.capsule : null);
+	// Fenêtre « objet obtenu » : capsule du jour, palier de série ou boss de la semaine.
+	const capsule = $derived.by(() => {
+		if (shown?.kind === 'capsule') {
+			const c = shown.capsule;
+			return { ...c, kicker: TIER_INFO[c.tier].label.toUpperCase(), pod: TIER_INFO[c.tier].icon, extra: '' };
+		}
+		if (shown?.kind === 'check' && shown.reward?.milestone) {
+			const m = shown.reward.milestone;
+			return { ...m, kicker: `PALIER : ${m.label.toUpperCase()}`, pod: '🏅', extra: `🔥 ${m.days} jours d’affilée : « ${m.habit} »` };
+		}
+		if (shown?.kind === 'boss') {
+			const b = shown.boss;
+			return { ...b, kicker: 'BOSS DE LA SEMAINE VAINCU', pod: b.icon, extra: `${b.boss} est tombé!` };
+		}
+		return null;
+	});
 	const attack = $derived(
-		form?.kind === 'check' && form.reward?.mission ? { id: actionId, cleared: form.reward.mission.cleared } : null
+		form?.kind === 'attack' ? { id: actionId, hits: form.attack.hits, startHp: form.attack.startHp, startDamage: form.attack.startDamage } : null
 	);
+	const taskError = $derived(form?.kind === 'taskError' ? form.error : null);
 
 	// Effet sur le bouton coché : petite explosion + « +XP » qui s'envole.
 	let pops = $state<Record<number, number>>({});
@@ -81,7 +106,7 @@
 	}
 	$effect(() => {
 		// Les petites récompenses disparaissent seules ; les grandes attendent un tap.
-		if ((reward && !reward.levelUp) || devMessage) {
+		if ((reward && !reward.levelUp && !reward.milestone) || devMessage) {
 			const t = setTimeout(() => (shown = null), 2600);
 			return () => clearTimeout(t);
 		}
@@ -153,7 +178,37 @@
 	</div>
 </section>
 
-<Arena expedition={data.expedition} power={data.power} {attack} avatar={data.avatar} />
+<Arena expedition={data.expedition} power={data.power} {attack} avatar={data.avatar}>
+	<form method="POST" action="?/attack" use:enhance class="attack-row">
+		{#key data.charges}
+			<button class="attack-btn" class:charged={data.charges > 0} disabled={!data.charges}>
+				{#if data.charges}
+					<span class="bolts" aria-hidden="true">{'⚡'.repeat(Math.min(data.charges, 5))}{data.charges > 5 ? `+${data.charges - 5}` : ''}</span>
+					Attaquer ({data.charges} charge{data.charges > 1 ? 's' : ''})
+				{:else}
+					Complète une habitude pour charger ⚡
+				{/if}
+			</button>
+		{/key}
+	</form>
+</Arena>
+
+<section class="boss-card" class:won={data.boss.defeated}>
+	<span class="boss-ico" aria-hidden="true">{data.boss.icon}</span>
+	<div class="boss-info">
+		<b>{data.boss.name}</b>
+		<div class="small mut">
+			Boss de la semaine · {data.boss.hits}/{data.boss.target} habitudes
+			{#if !data.boss.defeated}· {data.boss.daysLeft ? `${data.boss.daysLeft} j restant${data.boss.daysLeft > 1 ? 's' : ''}` : 'dernier jour!'}{/if}
+		</div>
+		<div class="bar boss-bar"><i style="width:{(100 * data.boss.hits) / data.boss.target}%"></i></div>
+	</div>
+	{#if data.boss.defeated && !data.boss.claimed}
+		<form method="POST" action="?/bossClaim" use:enhance><button class="btn claim">Butin!</button></form>
+	{:else if data.boss.claimed}
+		<span class="won-tag">✓ Vaincu</span>
+	{/if}
+</section>
 
 {#if data.capsule.claimable}
 	<form method="POST" action="?/capsule" use:enhance class="capsule ready">
@@ -236,6 +291,28 @@
 	{#if !quits.length}<p class="mut">Rien de prévu aujourd’hui. <a href="/ajouter">Ajouter une habitude</a></p>{/if}
 {/each}
 
+<div class="row between section-title">
+	<h2>Tâches <span class="mut small">+15 XP · ⚡ chacune</span></h2>
+</div>
+{#each data.tasks as t, i (t.id)}
+	<div class="task" class:done={t.done_day} style="--i:{i}">
+		<form method="POST" action="?/taskDone" use:enhance={t.done_day ? undefined : onCheck(-t.id, 15)} class="check-wrap">
+			{#key pops[-t.id]}{#if pops[-t.id]}<Burst count={10} distance={30} size={5} /><span class="xp-fly">+15 XP</span>{/if}{/key}
+			<input type="hidden" name="id" value={t.id} />
+			<button class="tick" class:on={!!t.done_day} disabled={!!t.done_day} aria-label={t.done_day ? `${t.title} : terminée` : `Terminer ${t.title}`}>{t.done_day ? '✓' : ''}</button>
+		</form>
+		<span class="task-title">{t.title}</span>
+		{#if !t.done_day}
+			<form method="POST" action="?/taskDelete" use:enhance><input type="hidden" name="id" value={t.id} /><button class="del" aria-label="Supprimer {t.title}">✕</button></form>
+		{/if}
+	</div>
+{/each}
+<form method="POST" action="?/taskAdd" class="task-add" use:enhance={() => async ({ update, formElement, result }) => { await update({ reset: false }); if (result.type === 'success') formElement.reset(); }}>
+	<input name="title" maxlength="120" placeholder="Nouvelle tâche (ex. : prendre rendez-vous)" aria-label="Nouvelle tâche" required />
+	<button class="btn" aria-label="Ajouter la tâche">＋</button>
+</form>
+{#if taskError}<p class="error small">{taskError}</p>{/if}
+
 {#if offToday.length}
 	<details class="off">
 		<summary class="mut small">Pas prévu aujourd’hui ({offToday.length})</summary>
@@ -259,9 +336,7 @@
 	{:else}
 		<button class="toast" onclick={() => (shown = null)} aria-live="polite">
 			<b>+{reward.xp} XP</b>
-			{#if reward.mission}· 💥 attaque!{/if}
-			{#if reward.mission?.cleared.length}· 🌟 secteur{reward.mission.cleared.length > 1 ? 's' : ''} {reward.mission.cleared.join(', ')} libéré{reward.mission.cleared.length > 1 ? 's' : ''}{/if}
-			{#if reward.mission?.stardust}· ✨ +{reward.mission.stardust}{/if}
+			{#if reward.charge}· ⚡ +1 charge d’attaque{/if}
 			{#if reward.perfect}<div>💯 Journée parfaite! Capsule or à ouvrir.</div>{/if}
 		</button>
 		{#if reward.perfect}
@@ -275,18 +350,19 @@
 {#if capsule}
 	{#if capsuleStage === 'reveal' && (capsule.item.rarity === 'epique' || capsule.item.rarity === 'legendaire')}<Confetti count={capsule.item.rarity === 'legendaire' ? 70 : 36} />{/if}
 	<button class="overlay capsule-open rarity-bg-{capsule.item.rarity}" onclick={tapCapsule}>
-		<div class="kicker">{TIER_INFO[capsule.tier].label.toUpperCase()}</div>
+		<div class="kicker">{capsule.kicker}</div>
 		{#if capsuleStage === 'shake'}
-			<div class="pod shake" aria-hidden="true">{TIER_INFO[capsule.tier].icon}</div>
+			<div class="pod shake" aria-hidden="true">{capsule.pod}</div>
 			<p class="small mut-light">Ouverture…</p>
 		{:else if capsuleStage === 'flash'}
-			<div class="pod" aria-hidden="true">{TIER_INFO[capsule.tier].icon}<span class="flash"></span></div>
+			<div class="pod" aria-hidden="true">{capsule.pod}<span class="flash"></span></div>
 		{:else}
 			<div class="reveal">
 				<span class="rays rarity-rays" aria-hidden="true"></span>
 				<div class="item-ico" aria-hidden="true">{SLOT_INFO[capsule.item.slot].icon}</div>
 				<Burst count={20} distance={100} size={7} duration={900} colors={['var(--glow)', '#ffffff']} />
 			</div>
+			{#if capsule.extra}<p class="extra">{capsule.extra}</p>{/if}
 			<div class="ttl rarity-{capsule.item.rarity} item-name">{capsule.item.name}</div>
 			<p>{RARITY_INFO[capsule.item.rarity].label} · ⚡ {capsule.item.power} · ✨ +{capsule.stardust}</p>
 			<p class="small">{capsule.item.equipped ? (capsule.replaced ? `Équipé automatiquement (remplace « ${capsule.replaced} »)` : 'Équipé automatiquement') : 'Moins bon que ton équipement actuel : rangé au hangar.'}</p>
@@ -310,6 +386,8 @@
 			<form method="POST" action="?/devResetDay" use:enhance><button class="chip">🔄 Recommencer la journée</button></form>
 			<form method="POST" action="?/devResetAchievements" use:enhance><button class="chip">🏆 Remettre les succès à zéro</button></form>
 			<form method="POST" action="?/devXp" use:enhance><button class="chip">⚡ +100 XP</button></form>
+			<form method="POST" action="?/devStreak" use:enhance><button class="chip">🔥 Série de 6 jours</button></form>
+			<form method="POST" action="?/devWinWeek" use:enhance><button class="chip">🐲 Remplir la semaine</button></form>
 		</div>
 		<p class="small mut danger-title">Tout remettre à zéro</p>
 		<div class="dev-row">
@@ -408,6 +486,39 @@
 	.perfect span { display: inline-block; animation: wiggle 0.6s ease-in-out 3; }
 	@keyframes perfect { 0% { transform: translateX(-50%) scale(0.2); opacity: 0; } 15% { transform: translateX(-50%) scale(1.15); opacity: 1; } 25%, 80% { transform: translateX(-50%) scale(1); opacity: 1; } 100% { transform: translateX(-50%) translateY(-40px); opacity: 0; } }
 	@keyframes wiggle { 50% { transform: rotate(-15deg) scale(1.2); } }
+
+	/* Bouton d'attaque */
+	.attack-row { margin: 0; }
+	.attack-btn { width: 100%; border: 0; border-radius: 14px; padding: 12px; font-weight: 900; font-size: 15px; color: #fff; background: rgba(255, 255, 255, 0.12); }
+	.attack-btn:disabled { color: rgba(255, 255, 255, 0.6); font-weight: 700; font-size: 13px; }
+	.attack-btn.charged { background: linear-gradient(90deg, #f5b83d, #ff7a3d); color: #2a1200; box-shadow: 0 4px 0 #a84a00, 0 0 18px rgba(245, 184, 61, 0.55); animation: charge-in 0.45s cubic-bezier(0.3, 1.6, 0.5, 1), ready 1.8s ease-in-out 0.5s infinite; }
+	.attack-btn.charged:active { transform: translateY(3px); box-shadow: 0 1px 0 #a84a00; }
+	.bolts { margin-right: 6px; letter-spacing: -2px; }
+	@keyframes charge-in { from { transform: scale(0.92); } 50% { transform: scale(1.04); } }
+	@keyframes ready { 50% { box-shadow: 0 4px 0 #a84a00, 0 0 28px rgba(245, 184, 61, 0.9); } }
+
+	/* Boss de la semaine */
+	.boss-card { display: flex; align-items: center; gap: 12px; background: linear-gradient(135deg, color-mix(in srgb, var(--bad) 18%, var(--card)), var(--card)); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; margin-bottom: 12px; }
+	.boss-card.won { background: linear-gradient(135deg, color-mix(in srgb, var(--ok) 20%, var(--card)), var(--card)); }
+	.boss-ico { font-size: 38px; animation: bob 3s ease-in-out infinite; }
+	.boss-info { flex: 1; min-width: 0; }
+	.boss-bar { margin-top: 6px; height: 7px; }
+	.boss-bar i { background: linear-gradient(90deg, var(--bad), var(--warn)); }
+	.claim { width: auto; padding: 10px 14px; background: var(--warn); color: #2a1a00; animation: glow 2s ease-in-out infinite; }
+	.won-tag { color: var(--ok); font-weight: 800; font-size: 13px; white-space: nowrap; }
+	@keyframes bob { 50% { transform: translateY(-4px); } }
+
+	/* Tâches */
+	.task { display: flex; align-items: center; gap: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; margin-bottom: 8px; animation: rise 0.35s ease-out both; animation-delay: calc(var(--i) * 40ms); }
+	.task.done .task-title { text-decoration: line-through; opacity: 0.55; }
+	.task-title { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+	.tick { width: 30px; height: 30px; border-radius: 9px; border: 2.5px solid var(--line); background: var(--card); font-weight: 900; color: #fff; }
+	.tick.on { background: var(--ok); border-color: var(--ok); animation: check-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); }
+	.del { border: 0; background: none; color: var(--mut); font-size: 15px; padding: 6px; }
+	.task-add { display: flex; gap: 8px; margin-bottom: 8px; }
+	.task-add input { flex: 1; min-width: 0; padding: 12px 14px; border-radius: 12px; border: 1.5px dashed var(--line); background: transparent; color: var(--txt); }
+	.task-add .btn { width: 48px; padding: 0; font-size: 20px; }
+	.extra { color: #ffe39a; font-weight: 700; }
 
 	.devtools { margin-top: 24px; border: 1.5px dashed var(--line); border-radius: var(--r); padding: 10px 14px; }
 	.devtools summary { cursor: pointer; font-weight: 700; }
