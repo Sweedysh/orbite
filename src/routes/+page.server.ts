@@ -4,7 +4,7 @@ import { codesLeft } from '#lib/server/recovery.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = ({ locals }) => ({
-	avatar: locals.user!.avatar,
+	avatar: locals.appearance.avatar,
 	codesLeft: codesLeft(locals.user!.id),
 	devTools: devToolsEnabled(locals.user!),
 	...dashboard(locals.user!.id, locals.user!.tz)

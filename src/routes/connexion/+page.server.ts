@@ -1,7 +1,6 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { db } from '#lib/server/db.js';
 import { RESERVED_USERNAMES, createSession, destroySession, hashPassword, registrationOpen, verifyPassword } from '#lib/server/auth.js';
-import { DEFAULT_THEME } from '#lib/themes.js';
 import { RULES, blockedFor, clear, hit, waitMessage } from '#lib/server/ratelimit.js';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -78,8 +77,8 @@ export const actions: Actions = {
 		if (password.length < 8) return fail(400, { mode: 'register', username, error: 'Mot de passe : au moins 8 caractères.' });
 		if (password.length > 200) return fail(400, { mode: 'register', username, error: 'Mot de passe : 200 caractères maximum.' });
 		if (RESERVED_USERNAMES.includes(username.toLowerCase()) || db.prepare('SELECT 1 FROM users WHERE username = ?').get(username)) return fail(400, { mode: 'register', username, error: 'Ce nom d’utilisateur est déjà pris.' });
-		const r = db.prepare('INSERT INTO users (username, pass_hash, display_name, tz, theme) VALUES (?, ?, ?, ?, ?)')
-			.run(username, hashPassword(password), name.slice(0, 40), validTz(String(f.get('tz') ?? '')), DEFAULT_THEME);
+		const r = db.prepare('INSERT INTO users (username, pass_hash, display_name, tz) VALUES (?, ?, ?, ?)')
+			.run(username, hashPassword(password), name.slice(0, 40), validTz(String(f.get('tz') ?? '')));
 		hit(ipKey, RULES.registerIp);
 		hit('register:all', RULES.registerAll);
 		createSession(Number(r.lastInsertRowid), cookies, url.protocol === 'https:');

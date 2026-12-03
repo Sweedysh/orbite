@@ -1,7 +1,8 @@
 <script lang="ts">
-	import { enhance, type SubmitFunction } from '$app/forms';
+	import { enhance } from '$app/forms';
 	import { THEMES, themeColor } from '#lib/themes.js';
 	import { PEOPLE, TONES, avatarOf, parseAvatar } from '#lib/avatars.js';
+	import { AVATAR_COOKIE, THEME_COOKIE, saveChoice } from '#lib/appearance.js';
 	import { play, setSoundEnabled, soundEnabled } from '#lib/sound.js';
 	import { onMount } from 'svelte';
 
@@ -14,25 +15,24 @@
 	}
 	import type { PageProps } from './$types';
 	let { data, form }: PageProps = $props();
-	// Changements instantanés : on affiche le choix tout de suite, le serveur l'enregistre en arrière-plan.
+	// Apparence : gardée sur cet appareil (témoin), appliquée tout de suite, rien n'est envoyé au serveur.
 	let avatarChoice = $state<string | null>(null);
 	let themeChoice = $state<string | null>(null);
-	const avatar = $derived(avatarChoice ?? data.user.avatar);
-	const theme = $derived(themeChoice ?? data.user.theme);
+	const avatar = $derived(avatarChoice ?? data.appearance.avatar);
+	const theme = $derived(themeChoice ?? data.appearance.theme);
 	const current = $derived(parseAvatar(avatar));
 
-	const pickAvatar: SubmitFunction = ({ formData }) => {
-		avatarChoice = String(formData.get('avatar'));
+	function pickAvatar(a: string) {
+		avatarChoice = a;
+		saveChoice(AVATAR_COOKIE, a);
 		play('pop');
-		return async ({ update }) => update({ reset: false, invalidateAll: true });
-	};
-	const pickTheme: SubmitFunction = ({ formData }) => {
-		const id = String(formData.get('theme'));
+	}
+	function pickTheme(id: string) {
 		themeChoice = id;
+		saveChoice(THEME_COOKIE, id);
 		document.documentElement.dataset.theme = id;
 		document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColor(id));
-		return async ({ update }) => update({ reset: false, invalidateAll: true });
-	};
+	}
 	const zones = Intl.supportedValuesOf('timeZone');
 </script>
 
@@ -53,20 +53,21 @@
 <section class="card" id="astronaute">
 	<b>Ton astronaute</b>
 	{#key avatar}<div class="preview" aria-hidden="true">{avatar}</div>{/key}
-	<form method="POST" action="?/avatar" use:enhance={pickAvatar}>
+	<div>
+		<p class="small mut">Gardé sur cet appareil seulement.</p>
 		<p class="small mut lbl">Silhouette</p>
 		{#each PEOPLE as p (p.id)}
-			<button name="avatar" value={avatarOf(p.id, current.tone)} class="chip pick" class:on={current.person === p.id} aria-pressed={current.person === p.id}>
+			<button type="button" onclick={() => pickAvatar(avatarOf(p.id, current.tone))} class="chip pick" class:on={current.person === p.id} aria-pressed={current.person === p.id}>
 				<span class="mini" aria-hidden="true">{avatarOf(p.id, current.tone)}</span>{p.label}
 			</button>
 		{/each}
 		<p class="small mut lbl">Couleur de peau</p>
 		<div class="tones">
 			{#each TONES as t (t.id)}
-				<button name="avatar" value={avatarOf(current.person, t.id)} class="tone" class:on={current.tone === t.id} aria-pressed={current.tone === t.id} aria-label={t.label} title={t.label} style="--sw:{t.swatch}"></button>
+				<button type="button" onclick={() => pickAvatar(avatarOf(current.person, t.id))} class="tone" class:on={current.tone === t.id} aria-pressed={current.tone === t.id} aria-label={t.label} title={t.label} style="--sw:{t.swatch}"></button>
 			{/each}
 		</div>
-	</form>
+	</div>
 </section>
 
 <div class="card row between">
@@ -74,16 +75,16 @@
 	<button class="switch" class:on={sound} role="switch" aria-checked={sound} aria-label="Effets sonores" onclick={toggleSound}><span></span></button>
 </div>
 
-<form method="POST" action="?/theme" class="card" use:enhance={pickTheme}>
+<div class="card">
 	<b>Thème</b>
 	<div class="themes">
 		{#each THEMES as t (t.id)}
-			<button name="theme" value={t.id} class="chip" class:on={theme === t.id} aria-pressed={theme === t.id}>
+			<button type="button" data-theme-id={t.id} onclick={() => pickTheme(t.id)} class="chip" class:on={theme === t.id} aria-pressed={theme === t.id}>
 				<span class="swatch" style="background:{t.color}"></span>{t.label}
 			</button>
 		{/each}
 	</div>
-</form>
+</div>
 
 <div class="card">
 	<b>Tes données</b>

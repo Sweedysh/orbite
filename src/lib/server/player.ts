@@ -245,7 +245,6 @@ export function openCapsule(userId: number, tz: string) {
 
 export function hangar(userId: number) {
 	const u = getUser(userId);
-	const avatar = (db.prepare('SELECT avatar FROM users WHERE id = ?').get(userId) as { avatar: string }).avatar;
 	const lvl = G.levelFromXp(u.xp).level;
 	const items = db.prepare('SELECT * FROM items WHERE user_id = ? ORDER BY equipped DESC, power DESC').all(userId) as ItemRow[];
 	const equipped = items.filter((i) => i.equipped);
@@ -253,7 +252,7 @@ export function hangar(userId: number) {
 		(db.prepare('SELECT code, at FROM achievements WHERE user_id = ?').all(userId) as { code: string; at: string }[]).map((a) => [a.code, a.at])
 	);
 	return {
-		avatar, level: lvl, title: G.titleFor(lvl), stardust: u.stardust, power: G.heroPower(lvl, equipped), sector: u.sector,
+		level: lvl, title: G.titleFor(lvl), stardust: u.stardust, power: G.heroPower(lvl, equipped), sector: u.sector,
 		slots: G.SLOTS.map((s) => {
 			const i = equipped.find((e) => e.slot === s);
 			return { slot: s, ...G.SLOT_INFO[s], item: i ? { ...i, total: G.itemPower(i), cost: G.upgradeCost(i.level) } : null };

@@ -1,7 +1,9 @@
 declare global {
 	namespace App {
 		interface Locals {
-			user: { id: number; username: string; displayName: string; tz: string; theme: string; avatar: string; role: string; onboarded: boolean } | null;
+			/** Apparence choisie sur cet appareil (témoin), jamais enregistrée en base. */
+			appearance: { theme: string; avatar: string };
+			user: { id: number; username: string; displayName: string; tz: string; role: string; onboarded: boolean } | null;
 		}
 	}
 }

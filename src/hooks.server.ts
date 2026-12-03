@@ -1,6 +1,7 @@
 import { redirect } from '@sveltejs/kit';
 import type { Handle } from '@sveltejs/kit/hooks';
-import { DEFAULT_THEME, themeColor } from '#lib/themes.js';
+import { themeColor } from '#lib/themes.js';
+import { AVATAR_COOKIE, THEME_COOKIE, validAvatar, validTheme } from '#lib/appearance.js';
 import { sessionUser } from '#lib/server/auth.js';
 
 const PUBLIC = ['/connexion'];
@@ -25,12 +26,16 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 const app: Handle = async ({ event, resolve }) => {
 	event.locals.user = sessionUser(event.cookies);
+	event.locals.appearance = {
+		theme: validTheme(event.cookies.get(THEME_COOKIE)),
+		avatar: validAvatar(event.cookies.get(AVATAR_COOKIE))
+	};
 	const path = event.url.pathname;
 	const isPublic = PUBLIC.some((p) => path.startsWith(p));
 	if (!event.locals.user && !isPublic) redirect(303, '/connexion');
 	if (event.locals.user && !event.locals.user.onboarded && !path.startsWith('/bienvenue') && !path.startsWith('/codes') && !isPublic) redirect(303, '/bienvenue');
 	const res = await resolve(event, {
-		transformPageChunk: ({ html }) => html.replace('%theme%', event.locals.user?.theme ?? DEFAULT_THEME).replace('%theme-color%', themeColor(event.locals.user?.theme ?? DEFAULT_THEME))
+		transformPageChunk: ({ html }) => html.replace('%theme%', event.locals.appearance.theme).replace('%theme-color%', themeColor(event.locals.appearance.theme))
 	});
 	// En-têtes de sécurité : pas d'intégration dans un autre site, pas de devinette de type, etc.
 	res.headers.set('X-Frame-Options', 'DENY');

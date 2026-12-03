@@ -1,7 +1,7 @@
 import { equip, hangar, recycleAll, upgrade } from '#lib/server/player.js';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = ({ locals }) => hangar(locals.user!.id);
+export const load: PageServerLoad = ({ locals }) => ({ ...hangar(locals.user!.id), avatar: locals.appearance.avatar });
 
 const id = async (r: Request) => Number((await r.formData()).get('id'));
 

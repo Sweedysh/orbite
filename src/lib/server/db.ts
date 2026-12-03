@@ -115,7 +115,10 @@ const MIGRATIONS = [
 		code_hash TEXT NOT NULL,
 		used_at TEXT,
 		PRIMARY KEY (user_id, code_hash)
-	 );`
+	 );`,
+	// v7 : l'apparence (thème, astronaute) est gardée sur l'appareil, plus en base.
+	`ALTER TABLE users DROP COLUMN theme;
+	 ALTER TABLE users DROP COLUMN avatar;`
 ];
 
 const { user_version } = db.prepare('PRAGMA user_version').get() as { user_version: number };
