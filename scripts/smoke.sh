@@ -25,8 +25,9 @@ expect() { if echo "$2" | grep -qF -- "$3"; then echo "  ✓ $1"; else echo "  �
 
 echo "Test de $B"
 expect "redirige vers la connexion" "$(g -o /dev/null -w '%{redirect_url}' "$B/")" "/connexion"
-expect "création de compte" "$(c -X POST "$B/connexion?/register" --data-urlencode name=Test --data-urlencode username="$U" --data-urlencode password=motdepasse1 --data-urlencode tz=America/Toronto)" "/bienvenue"
+expect "création de compte" "$(c -X POST "$B/connexion?/register" --data-urlencode name=Test --data-urlencode username="$U" --data-urlencode password=motdepasse1 --data-urlencode tz=America/Toronto)" "/codes"
 P='{"goals":["smoke","water"],"answers":{"smoke":{"perDay":["8"],"pack":["15"],"why":["Ma santé"]},"water":{"glasses":["4"]}}}'
+expect "codes de récupération" "$(g -o /dev/null -w '%{http_code}' "$B/codes?nouveau")" "200"
 expect "accueil (objectifs)" "$(c -X POST "$B/bienvenue" --data-urlencode "payload=$P")" "bienvenue"
 # Numéros des habitudes créées (lus dans l'export) : 1re = sans fumer, 2e = eau.
 IDS="$(g "$B/export" | grep -o '"id":[0-9]*,"user_id"' | grep -o '[0-9]*' | head -2)"

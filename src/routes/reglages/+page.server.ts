@@ -3,10 +3,11 @@ import { destroyAllSessions, destroySession, hashPassword, verifyPassword } from
 import { RULES, blockedFor, hit, waitMessage } from '#lib/server/ratelimit.js';
 import { db } from '#lib/server/db.js';
 import { THEMES } from '#lib/themes.js';
+import { codesLeft } from '#lib/server/recovery.js';
 import { ALL_AVATARS } from '#lib/avatars.js';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = ({ locals }) => ({ user: locals.user! });
+export const load: PageServerLoad = ({ locals }) => ({ user: locals.user!, codesLeft: codesLeft(locals.user!.id) });
 
 /** Vérifie le mot de passe actuel (avec limite d'essais). Renvoie un message d'erreur, ou null si c'est bon. */
 function checkPassword(userId: number, username: string, pw: string) {

@@ -82,6 +82,11 @@
 	<button class="btn">Changer le mot de passe</button>
 </form>
 
+<a class="card row between codes-link" href="/codes">
+	<div><b>🔑 Codes de récupération</b><div class="small mut">{data.codesLeft ? `${data.codesLeft} sur 8 restants` : 'Aucun code : génère-les maintenant'}</div></div>
+	<span aria-hidden="true">›</span>
+</a>
+
 <details class="card danger-zone">
 	<summary><b>Mon compte</b> <span class="mut small">— désactiver ou supprimer</span></summary>
 	<p class="small mut">Ta vie privée compte. Tu peux mettre ton compte en pause, ou tout effacer pour de bon.</p>
@@ -113,6 +118,8 @@
 	select { width: 100%; padding: 12px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--card); color: var(--txt); }
 	.ok { color: var(--ok); font-weight: 700; }
 	.danger-zone summary { cursor: pointer; }
+	.codes-link { text-decoration: none; margin-bottom: 12px; }
+	.codes-link span { font-size: 24px; color: var(--mut); }
 	.sub { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 14px; }
 	.bad { color: var(--bad); }
 	.btn.danger { background: var(--bad); }

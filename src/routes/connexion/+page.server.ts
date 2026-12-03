@@ -83,7 +83,7 @@ export const actions: Actions = {
 		hit(ipKey, RULES.registerIp);
 		hit('register:all', RULES.registerAll);
 		createSession(Number(r.lastInsertRowid), cookies, url.protocol === 'https:');
-		redirect(303, '/bienvenue');
+		redirect(303, '/codes?nouveau');
 	},
 	logout: ({ cookies }) => {
 		destroySession(cookies);

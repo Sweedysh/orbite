@@ -85,8 +85,8 @@ Si des contributeurs externes envoient du code, il faudra leur faire accepter un
 
 ## 11. Prochaines étapes choisies (2026-12-03)
 **Sécurité**
-- [ ] Courriel sur le compte + vérification par courriel (SMTP configurable : SMTP_HOST, SMTP_USER… dans le .env)
-- [ ] « Mot de passe oublié » par courriel (lien à usage unique, expire en 30 min)
+- [x] ~~Courriel / SMTP~~ : abandonné (Bell bloque l'envoi de courriels depuis une connexion résidentielle)
+- [x] « Mot de passe oublié » avec **codes de récupération** (8 codes à usage unique, aucun courriel)
 
 **Jeu**
 - [x] Attaque déclenchée par le joueur : chaque habitude = 1 charge ⚡, bouton « Attaquer » (rafale, combo, coup final)

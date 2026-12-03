@@ -163,6 +163,15 @@
 	</a>
 </header>
 
+{#if page.url.searchParams.has('recupere')}
+	<div class="card intro"><b>Mot de passe changé ✓</b><p class="small mut">Tes autres appareils ont été déconnectés. Il te reste {data.codesLeft} code{data.codesLeft > 1 ? 's' : ''} de récupération.{#if data.codesLeft <= 2} <a href="/codes">En générer de nouveaux</a>{/if}</p></div>
+{:else if data.codesLeft === 0}
+	<a class="card intro codes-banner" href="/codes">
+		<b>🔑 Protège ton compte</b>
+		<span class="small mut">Génère tes codes de récupération : ils te permettront de retrouver ton compte si tu oublies ton mot de passe.</span>
+	</a>
+{/if}
+
 {#if page.url.searchParams.has('bon-retour')}
 	<div class="card intro"><b>Content de te revoir 🧑‍🚀</b><p class="small mut">Ton compte est réactivé. Ton astronaute t’attendait.</p></div>
 {/if}
@@ -528,6 +537,9 @@
 	.task-add input { flex: 1; min-width: 0; padding: 12px 14px; border-radius: 12px; border: 1.5px dashed var(--line); background: transparent; color: var(--txt); }
 	.task-add .btn { width: 48px; padding: 0; font-size: 20px; }
 	.extra { color: #ffe39a; font-weight: 700; }
+
+	.codes-banner { display: block; text-decoration: none; border-color: var(--warn); }
+	.codes-banner span { display: block; margin-top: 4px; }
 
 	.devtools { margin-top: 24px; border: 1.5px dashed var(--line); border-radius: var(--r); padding: 10px 14px; }
 	.devtools summary { cursor: pointer; font-weight: 700; }

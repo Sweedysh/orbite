@@ -1,9 +1,11 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { addTask, attack, check, claimBoss, completeTask, deleteTask, dashboard, devGrantXp, devResetAchievements, devResetAll, devResetDay, devStreak, devToolsEnabled, devWinWeek, openCapsule, relapse } from '#lib/server/player.js';
+import { codesLeft } from '#lib/server/recovery.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = ({ locals }) => ({
 	avatar: locals.user!.avatar,
+	codesLeft: codesLeft(locals.user!.id),
 	devTools: devToolsEnabled(locals.user!),
 	...dashboard(locals.user!.id, locals.user!.tz)
 });

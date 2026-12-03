@@ -108,7 +108,14 @@ const MIGRATIONS = [
 		done_day TEXT,
 		created_at TEXT NOT NULL DEFAULT (datetime('now'))
 	 );
-	 CREATE INDEX tasks_user ON tasks (user_id, done_day);`
+	 CREATE INDEX tasks_user ON tasks (user_id, done_day);`,
+	// v6 : codes de récupération (mot de passe oublié, sans courriel).
+	`CREATE TABLE recovery_codes (
+		user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+		code_hash TEXT NOT NULL,
+		used_at TEXT,
+		PRIMARY KEY (user_id, code_hash)
+	 );`
 ];
 
 const { user_version } = db.prepare('PRAGMA user_version').get() as { user_version: number };

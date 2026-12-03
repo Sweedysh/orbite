@@ -28,7 +28,7 @@
 	{#if mode === 'register'}
 		<label class="field"><span>Ton prénom</span><input name="name" autocomplete="given-name" maxlength="40" /></label>
 	{/if}
-	<label class="field"><span>Nom d’utilisateur</span><input name="username" required autocomplete="username" value={form?.username ?? ''} /></label>
+	<label class="field"><span>Nom d’utilisateur</span><input name="username" required autocomplete="username" defaultValue={form?.username ?? ''} /></label>
 	<label class="field">
 		<span>Mot de passe</span>
 		<input name="password" type="password" required minlength={mode === 'register' ? 8 : undefined} autocomplete={mode === 'login' ? 'current-password' : 'new-password'} />
@@ -37,6 +37,7 @@
 	{#if form?.error}<p class="error" role="alert">{form.error}</p>{/if}
 	<button class="btn">{mode === 'login' ? 'Se connecter' : 'Créer mon compte 🚀'}</button>
 </form>
+{#if mode === 'login'}<p class="forgot"><a href="/connexion/oubli">Mot de passe oublié?</a></p>{/if}
 
 <style>
 	.hero { position: relative; text-align: center; margin: 20px 0 24px; padding: 28px 0 22px; border-radius: var(--r); background: var(--space); color: #fff; overflow: hidden; }
@@ -47,6 +48,8 @@
 	@keyframes drift-astro { 0%, 100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-10px) rotate(6deg); } }
 	h1 { font-size: 34px; margin-top: 6px; }
 	.notice { margin-bottom: 14px; border-color: var(--ok); }
+	.forgot { text-align: center; margin-top: 14px; }
+	.forgot a { color: var(--mut); }
 	.tabs { display: flex; gap: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 5px; margin-bottom: 14px; }
 	.tabs button { flex: 1; border: 0; background: none; padding: 10px; border-radius: 999px; color: var(--mut); font-weight: 700; }
 	.tabs button.on { background: var(--acc); color: var(--acc-txt); }

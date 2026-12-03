@@ -28,7 +28,7 @@ const app: Handle = async ({ event, resolve }) => {
 	const path = event.url.pathname;
 	const isPublic = PUBLIC.some((p) => path.startsWith(p));
 	if (!event.locals.user && !isPublic) redirect(303, '/connexion');
-	if (event.locals.user && !event.locals.user.onboarded && !path.startsWith('/bienvenue') && !isPublic) redirect(303, '/bienvenue');
+	if (event.locals.user && !event.locals.user.onboarded && !path.startsWith('/bienvenue') && !path.startsWith('/codes') && !isPublic) redirect(303, '/bienvenue');
 	const res = await resolve(event, {
 		transformPageChunk: ({ html }) => html.replace('%theme%', event.locals.user?.theme ?? DEFAULT_THEME).replace('%theme-color%', themeColor(event.locals.user?.theme ?? DEFAULT_THEME))
 	});
