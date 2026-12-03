@@ -54,11 +54,17 @@ export const actions: Actions = {
 	},
 	avatar: async ({ request, locals }) => {
 		const a = String((await request.formData()).get('avatar'));
-		if (ALL_AVATARS.includes(a)) db.prepare('UPDATE users SET avatar = ? WHERE id = ?').run(a, locals.user!.id);
+		if (ALL_AVATARS.includes(a)) {
+			db.prepare('UPDATE users SET avatar = ? WHERE id = ?').run(a, locals.user!.id);
+			locals.user!.avatar = a;
+		}
 	},
 	theme: async ({ request, locals }) => {
 		const id = String((await request.formData()).get('theme'));
-		if (THEMES.some((t) => t.id === id)) db.prepare('UPDATE users SET theme = ? WHERE id = ?').run(id, locals.user!.id);
+		if (THEMES.some((t) => t.id === id)) {
+			db.prepare('UPDATE users SET theme = ? WHERE id = ?').run(id, locals.user!.id);
+			locals.user!.theme = id; // la page renvoyée s'affiche directement avec le nouveau thème
+		}
 	},
 	save: async ({ request, locals }) => {
 		const f = await request.formData();

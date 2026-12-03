@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
-	import { THEMES } from '#lib/themes.js';
+	import { enhance, type SubmitFunction } from '$app/forms';
+	import { THEMES, themeColor } from '#lib/themes.js';
 	import { PEOPLE, TONES, avatarOf, parseAvatar } from '#lib/avatars.js';
 	import { play, setSoundEnabled, soundEnabled } from '#lib/sound.js';
 	import { onMount } from 'svelte';
@@ -14,7 +14,25 @@
 	}
 	import type { PageProps } from './$types';
 	let { data, form }: PageProps = $props();
-	const current = $derived(parseAvatar(data.user.avatar));
+	// Changements instantanés : on affiche le choix tout de suite, le serveur l'enregistre en arrière-plan.
+	let avatarChoice = $state<string | null>(null);
+	let themeChoice = $state<string | null>(null);
+	const avatar = $derived(avatarChoice ?? data.user.avatar);
+	const theme = $derived(themeChoice ?? data.user.theme);
+	const current = $derived(parseAvatar(avatar));
+
+	const pickAvatar: SubmitFunction = ({ formData }) => {
+		avatarChoice = String(formData.get('avatar'));
+		play('pop');
+		return async ({ update }) => update({ reset: false, invalidateAll: true });
+	};
+	const pickTheme: SubmitFunction = ({ formData }) => {
+		const id = String(formData.get('theme'));
+		themeChoice = id;
+		document.documentElement.dataset.theme = id;
+		document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColor(id));
+		return async ({ update }) => update({ reset: false, invalidateAll: true });
+	};
 	const zones = Intl.supportedValuesOf('timeZone');
 </script>
 
@@ -34,8 +52,8 @@
 
 <section class="card" id="astronaute">
 	<b>Ton astronaute</b>
-	<div class="preview" aria-hidden="true">{data.user.avatar}</div>
-	<form method="POST" action="?/avatar" use:enhance>
+	{#key avatar}<div class="preview" aria-hidden="true">{avatar}</div>{/key}
+	<form method="POST" action="?/avatar" use:enhance={pickAvatar}>
 		<p class="small mut lbl">Silhouette</p>
 		{#each PEOPLE as p (p.id)}
 			<button name="avatar" value={avatarOf(p.id, current.tone)} class="chip pick" class:on={current.person === p.id} aria-pressed={current.person === p.id}>
@@ -56,11 +74,11 @@
 	<button class="switch" class:on={sound} role="switch" aria-checked={sound} aria-label="Effets sonores" onclick={toggleSound}><span></span></button>
 </div>
 
-<form method="POST" action="?/theme" class="card">
+<form method="POST" action="?/theme" class="card" use:enhance={pickTheme}>
 	<b>Thème</b>
 	<div class="themes">
 		{#each THEMES as t (t.id)}
-			<button name="theme" value={t.id} class="chip" class:on={data.user.theme === t.id} aria-pressed={data.user.theme === t.id}>
+			<button name="theme" value={t.id} class="chip" class:on={theme === t.id} aria-pressed={theme === t.id}>
 				<span class="swatch" style="background:{t.color}"></span>{t.label}
 			</button>
 		{/each}
@@ -128,7 +146,8 @@
 	.switch span { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform 0.25s cubic-bezier(0.3, 1.5, 0.5, 1); }
 	.switch.on { background: var(--ok); }
 	.switch.on span { transform: translateX(22px); }
-	.preview { font-size: 64px; text-align: center; margin: 6px 0; animation: bob 3s ease-in-out infinite; }
+	.preview { font-size: 64px; text-align: center; margin: 6px 0; animation: swap 0.35s cubic-bezier(0.3, 1.6, 0.5, 1), bob 3s ease-in-out 0.35s infinite; }
+	@keyframes swap { from { transform: scale(0.6) rotate(-10deg); opacity: 0.4; } }
 	.lbl { margin: 10px 0 6px; font-weight: 700; }
 	.mini { font-size: 18px; }
 	.tones { display: flex; gap: 10px; flex-wrap: wrap; }
