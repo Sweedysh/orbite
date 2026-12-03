@@ -122,10 +122,7 @@
 </script>
 
 <header class="row between top">
-	<div>
-		<div class="mut small date">{dateLabel}</div>
-		<h1>Salut {data.name} 👋</h1>
-	</div>
+	<h1 class="date">{dateLabel}</h1>
 	<a class="dust" href="/hangar" title="Poussière d’étoile">
 		<span class="twinkle">✨</span> {Math.round(dust.current)}
 		{#key dustGain?.id}{#if dustGain}<span class="dust-fly">+{dustGain.n}</span>{/if}{/key}
@@ -152,7 +149,7 @@
 	</div>
 </section>
 
-<Arena expedition={data.expedition} power={data.power} {attack} />
+<Arena expedition={data.expedition} power={data.power} {attack} avatar={data.avatar} />
 
 {#if data.capsule.claimable}
 	<form method="POST" action="?/capsule" use:enhance class="capsule ready">
@@ -346,6 +343,7 @@
 	.top { margin-bottom: 14px; }
 	.date { text-transform: capitalize; }
 	h1 { font-size: 22px; }
+	h1.date { font-size: 20px; }
 	h2 { font-size: 17px; }
 	.dust { text-decoration: none; font-weight: 800; background: var(--card); border: 1px solid var(--line); padding: 6px 12px; border-radius: 999px; }
 	.intro { margin-bottom: 12px; }

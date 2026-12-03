@@ -4,9 +4,10 @@
 	import Starfield from './Starfield.svelte';
 
 	type Expedition = { sector: number; damage: number; hp: number; boss: boolean; icon: string; name: string };
-	let { expedition, power, attack }: {
+	let { expedition, power, attack, avatar = '🧑‍🚀' }: {
 		expedition: Expedition;
 		power: number;
+		avatar?: string;
 		/** Nouvelle attaque à jouer (id qui change à chaque fois). */
 		attack: { id: number; cleared: number[] } | null;
 	} = $props();
@@ -58,7 +59,7 @@
 
 	<div class="arena" aria-hidden="true">
 		<span class="hero" class:lunge={phase === 'shot' || phase === 'hit'}>
-			🧑‍🚀<i class="jet l"></i><i class="jet r"></i>
+			{avatar}<i class="jet l"></i><i class="jet r"></i>
 		</span>
 
 		{#if phase === 'shot' || phase === 'hit'}

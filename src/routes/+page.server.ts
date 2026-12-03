@@ -3,7 +3,7 @@ import { check, dashboard, devGrantXp, devResetAchievements, devResetAll, devRes
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = ({ locals }) => ({
-	name: locals.user!.displayName,
+	avatar: locals.user!.avatar,
 	devTools: devToolsEnabled(),
 	...dashboard(locals.user!.id, locals.user!.tz)
 });

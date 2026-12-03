@@ -30,18 +30,18 @@ export function sessionUser(cookies: Cookies) {
 	if (!token) return null;
 	const row = db
 		.prepare(
-			`SELECT u.id, u.username, u.display_name, u.tz, u.theme, u.onboarded, s.expires_at
+			`SELECT u.id, u.username, u.display_name, u.tz, u.theme, u.avatar, u.onboarded, s.expires_at
 			 FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id = ?`
 		)
 		.get(sha(token)) as
-		| { id: number; username: string; display_name: string; tz: string; theme: string; onboarded: number; expires_at: number }
+		| { id: number; username: string; display_name: string; tz: string; theme: string; avatar: string; onboarded: number; expires_at: number }
 		| undefined;
 	if (!row || row.expires_at < Date.now()) return null;
 	// Prolonge la session si elle est à moins de 15 jours de l'expiration.
 	if (row.expires_at - Date.now() < DAYS_30 / 2) {
 		db.prepare('UPDATE sessions SET expires_at = ? WHERE id = ?').run(Date.now() + DAYS_30, sha(token));
 	}
-	return { id: row.id, username: row.username, displayName: row.display_name, tz: row.tz, theme: row.theme, onboarded: !!row.onboarded };
+	return { id: row.id, username: row.username, displayName: row.display_name, tz: row.tz, theme: row.theme, avatar: row.avatar, onboarded: !!row.onboarded };
 }
 
 export function destroySession(cookies: Cookies) {

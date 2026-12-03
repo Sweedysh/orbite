@@ -19,7 +19,7 @@
 </header>
 
 <section class="hero-card">
-	<div class="avatar" aria-hidden="true">🧑‍🚀</div>
+	<a class="avatar" href="/reglages#astronaute" title="Changer d’astronaute">{data.avatar}</a>
 	<div>
 		<b>Niveau {data.level} · {data.title}</b>
 		<div class="small">⚡ Puissance {data.power} · 🌌 Secteur {data.sector}</div>
@@ -78,7 +78,7 @@
 	h2 { font-size: 17px; margin: 22px 0 4px; }
 	header .chip { margin: 0; text-decoration: none; }
 	.hero-card { display: flex; gap: 14px; align-items: center; background: var(--space); color: #fff; border-radius: var(--r); padding: 16px; margin-top: 12px; line-height: 1.6; }
-	.avatar { font-size: 48px; width: 76px; height: 76px; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, 0.12); border: 3px solid var(--warn); }
+	.avatar { text-decoration: none; font-size: 48px; width: 76px; height: 76px; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, 0.12); border: 3px solid var(--warn); }
 	.item { display: flex; align-items: center; gap: 12px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 10px 12px; margin-top: 8px; }
 	.item .info { flex: 1; min-width: 0; }
 	.item form { margin: 0; }

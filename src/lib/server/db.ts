@@ -81,7 +81,9 @@ const MIGRATIONS = [
 		PRIMARY KEY (user_id, code)
 	);`,
 	// v2 : le thème Bleu royal devient le thème par défaut.
-	`UPDATE users SET theme = 'royal' WHERE theme = 'pastel';`
+	`UPDATE users SET theme = 'royal' WHERE theme = 'pastel';`,
+	// v3 : choix de l'astronaute (silhouette + couleur de peau).
+	`ALTER TABLE users ADD COLUMN avatar TEXT NOT NULL DEFAULT '🧑‍🚀';`
 ];
 
 const { user_version } = db.prepare('PRAGMA user_version').get() as { user_version: number };
